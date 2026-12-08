@@ -1,0 +1,776 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\pp}{\mathfrak{p}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+
+\title{\textbf{Congruence Classes of Characteristic Polynomials of Complex Seidel Matrices and an Infinite Frobenius Law}}
+\author{Llu\'{i}s Eriksson\thanks{Independent researcher, Eriksson Lab. Companion code, exact zero-float certificates, and standalone Lean~4.36.0 formalization are publicly archived at \url{https://github.com/lluiseriksson/complex-seidel-congruence-classes}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Greaves and Yatsyna (2019) and Greaves and Phan (2024) established that for sufficiently large order $N$, the number of congruence classes modulo $2^e$ of characteristic polynomials of real Seidel matrices ($\mu_2=\{\pm 1\}$) equals $2^{\binom{e-2}{2}}$ for even $N$ and $2^{\binom{e-2}{2}+1}$ for odd $N$ ($e\ge 3$).
+We resolve the analogous all-$e$ congruence-class counting problem for Hermitian complex Seidel matrices with off-diagonal entries in cyclotomic root groups $\mu_p$ ($p$ an odd prime, notably Eisenstein $\mu_3$) and Gaussian $\mu_4=\{\pm 1,\pm i\}$, proving matching exact upper and constructive lower bounds for every $e\ge 1$ and $N\ge N_0(e)$:
+\begin{enumerate}
+\item \textbf{Odd primes $\mu_p$ (Theorem~\ref{thm:oddp}):} Over the maximal real subring $\OO_p^+=\Z[\zeta_p+\zeta_p^{-1}]$ modulo $\pp_+^e=((1-\zeta_p)(1-\zeta_p^{-1}))^e$, for every residue class of $N\bmod p$ and every $N\ge (p-1)(2e^2-e-3)p^{e-1}$ ($e\ge 2$), the exact class count saturates the Newton polygon bound with zero hidden relations: $|\mathcal{C}_N(\mu_p,\pp_+^e)| = p^{(e-1)^2}$ (in particular $|\mathcal{C}_N(\mu_3,3^e)|=3^{(e-1)^2}$).
+\item \textbf{Gaussian $\mu_4$, even $N$ (Theorem~\ref{thm:gauss-even}):} For every $e\ge 2$ and every sufficiently large even $N$, $|\mathcal{C}_N(\mu_4,2^e)| = 2^{(e-2)(e-1)}$, again saturating the Newton bound.
+\item \textbf{Gaussian $\mu_4$, odd $N$ and an Infinite Frobenius Law (Theorems~\ref{thm:frobenius} and~\ref{thm:gauss-odd}):} In sharp contrast to both even $N$ and the linear $(e-3)$-bit loss of real odd-$N$ matrices, the normalized parity bits $b_j = (c_j/2^{\lfloor j/2\rfloor})\bmod 2$ of $\det(I_N-zA)$ depend solely on the underlying simple graph $G$ of $\pm i$-edges and satisfy an exact infinite nonlinear generating-function identity in $\F_2[[y]]$:
+\[
+y\,A(y)B(y) = E(y) + P(y) + 1 \pmod{2},
+\]
+proved via Cayley's Pfaffian minor theorem and a symmetric-difference involution on matchings. This law locks $b_{4r-1}$ for every $r\ge 2$ (beginning with $c_7 + 2c_4 + 2c_5 + c_3c_5 \equiv 0 \pmod{16}$), yielding the exact all-$e$ count $|\mathcal{C}_N(\mu_4,2^e)| = 2^{(e-1)^2 - \lfloor(e-2)/2\rfloor}$ for $e\ge 2$ and explaining the Frobenius-induced non-power-of-$2$ count $|\mathcal{C}_9(\mu_4,16)| = 192 = 3\cdot 2^6$ in the transition regime $N\ge 2e-1$.
+\end{enumerate}
+As applications, our path-toggle and Cassini path-union constructions establish minimal-degree $k$-th power-sum realizability for all $k\ge 3$ across $\mu_p$ and even-$N$ $\mu_4$ (including unconditional all-odd-$k$ sharpness of the universal even-$N$ Gaussian trace bound $v_2(\tr(A^k)-N^k)\ge \lceil k/2\rceil$), and the degree-$7$ Frobenius law forces $4\mid a_3$—eliminating the entire parity class $a_3\equiv 2\pmod{4}$ (asymptotically half of Newton-admissible candidate spectra)—for $\mu_4$ complex equiangular lines at angle $\alpha=1/\sqrt{5}$ with $N=2d-3$ in every even dimension $d\ge 4$.
+The auxiliary arithmetic and algebraic core (all closed-form exponent sums, Cassini's $\F_2[[x]]$ identity for all $n\in\mathbb{N}$, finite-$N$ Frobenius bit-pattern counts, toggle-gadget valuations, and the parity-elimination algebra of Theorem~\ref{thm:sqrt5}) is formally verified in standalone choice-free Lean~4.36.0 ($50$ theorems, $0$~\texttt{sorryAx}, $0$~\texttt{Classical.choice}), while Theorems~\ref{thm:oddp}--\ref{thm:gauss-even} are proved in full in the text and cross-checked by an AST-audited zero-float Python verifier (including $100\%$ constructive bijections onto all $19{,}683$ mod-$81$ $\mu_3$ classes, $4{,}096$ mod-$32$ even-$\mu_4$ classes, and $32{,}768$ mod-$32$ odd-$\mu_4$ classes).
+\end{abstract}
+
+\section{Introduction}
+
+Let $\mu_q = \{\zeta_q^r : 0 \le r < q\}$ denote the group of $q$-th roots of unity. A \emph{Hermitian $\mu_q$-Seidel matrix} of order $N$ (in the shifted all-ones convention) is an $N\times N$ Hermitian matrix $A=(A_{uv})$ with $A_{uu}=1$ for all $u$ and $A_{uv}\in \mu_q$ for all $u\neq v$; equivalently, $S=A-I_N$ has zero diagonal and off-diagonal entries in $\mu_q$, as arises directly from Gram matrices $G = I_N + \alpha S$ of equiangular line systems in $\R^d$ or $\C^d$ \cite{BodmannElwood2010,GreavesSudaWajima2022,Szollosi2017}.
+Denote the set of all order-$N$ Hermitian $\mu_q$-Seidel matrices by $\mathcal{S}_N(\mu_q)$ and write the reciprocal characteristic polynomial of $A\in\mathcal{S}_N(\mu_q)$ as
+\[
+R_A(z) := \det(I_N - zA) = \sum_{j=0}^{N} c_j(A)\, z^j = z^N \chi_A(z^{-1}),
+\]
+where $\chi_A(x)=\det(xI_N - A)$. Because $A$ is Hermitian with entries in $\Z[\zeta_q]$, every $c_j(A)$ lies in the maximal totally real cyclotomic subring $\OO_q^+ := \Z[\zeta_q + \zeta_q^{-1}]$ (in particular, $\OO_2^+=\OO_3^+=\OO_4^+=\Z$), with $c_0(A)=1$, $c_1(A)=-N$, and $c_2(A)=0$ (since $\tr(A)=N$ and $\tr(A^2)=\sum_{u,v}|A_{uv}|^2 = N^2$). Note that shifting $S=A-I_N$ induces an automorphism $x\mapsto x+1$ of $\OO_q^+[x]/I[x]$ for any ideal $I$, so the number of congruence classes of $\chi_A(x)$, $\chi_S(x)$, and $R_A(z)$ modulo $I$ are identical.
+
+For real Seidel matrices ($q=2$), Greaves and Yatsyna~\cite{GreavesYatsyna2019} discovered that $\chi_A(x)\bmod 2^e\Z[x]$ lies in a remarkably thin subset of polynomials, proved exact upper bounds on the number of congruence classes $|\mathcal{C}_N(\mu_2,2^e)|$, and conjectured that for all sufficiently large $N$ the bounds are sharp:
+\[
+|\mathcal{C}_N(\mu_2,2^e)| = \begin{cases} 2^{\binom{e-2}{2}}, & N\text{ even},\ e\ge 2,\\ 2^{\binom{e-2}{2}+1}, & N\text{ odd},\ e\ge 3. \end{cases}
+\]
+Greaves and Phan~\cite{GreavesPhan2024} subsequently confirmed this conjecture for all $e\ge 1$ via a walk-polynomial lifting construction. In the real case the naive $2$-adic Newton bound gives $\binom{e-2}{2}$ bits for even $N$ (zero hidden relations) but $\binom{e-1}{2}$ bits for odd $N$, meaning real odd-$N$ Seidel matrices incur a linear $(e-3)$-bit deficit caused by $2$-adic Hensel factorization around the unique odd eigenvalue.
+
+This motivates a central structural problem for complex equiangular line theory: \emph{what is the exact congruence-class count of $\chi_A(x)$ modulo prime-ideal powers for complex Hermitian Seidel matrices over $\mu_4$ and $\mu_p$ ($p$ an odd prime)?}
+Because $2$ ramifies in $\Z[i]$ ($2 = i(1-i)^2$) and $p$ totally ramifies in $\Z[\zeta_p]$ with $\pi_+ := (1-\zeta_p)(1-\zeta_p^{-1})$ generating the unique prime ideal $\pp_+$ of $\OO_p^+$ above $p$ (so $\OO_p^+/\pp_+ \cong \F_p$, and for $p=3$, $\OO_3^+=\Z$, $\pp_+=(3)$), the $p$-adic Newton slopes drop from $1$ to $1/2$, fundamentally altering both the valuation bounds and the parity structure of higher coefficients.
+
+\begin{table}[t]
+\centering
+\caption{Exact congruence-class counts $|\mathcal{C}_N(\mu_q,\pp^e)|$ for sufficiently large $N \ge N_0(e)$ across real, Gaussian, and odd-prime cyclotomic Seidel matrices.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Family & Order $N$ & Ring / Ideal & Newton Bound & Exact Count $|\mathcal{C}_N|$ & Deficit \\
+\midrule
+Real $\mu_2$ \cite{GreavesYatsyna2019,GreavesPhan2024} & Even & $\Z/2^e\Z$ & $2^{\binom{e-2}{2}}$ & $2^{\binom{e-2}{2}}$ ($e\ge 2$) & $0$ \\
+Real $\mu_2$ \cite{GreavesYatsyna2019,GreavesPhan2024} & Odd & $\Z/2^e\Z$ & $2^{\binom{e-1}{2}}$ & $2^{\binom{e-2}{2}+1}$ ($e\ge 3$) & $e-3$ \\
+\textbf{Odd prime $\mu_p$ (Thm.~\ref{thm:oddp})} & \textbf{All $N$} & $\OO_p^+/\pp_+^e$ & $p^{(e-1)^2}$ & $\mathbf{p^{(e-1)^2}}$ ($e\ge 1$) & $\mathbf{0}$ \\
+\textbf{Gaussian $\mu_4$ (Thm.~\ref{thm:gauss-even})} & \textbf{Even} & $\Z/2^e\Z$ & $2^{(e-2)(e-1)}$ & $\mathbf{2^{(e-2)(e-1)}}$ ($e\ge 2$) & $\mathbf{0}$ \\
+\textbf{Gaussian $\mu_4$ (Thm.~\ref{thm:gauss-odd})} & \textbf{Odd} & $\Z/2^e\Z$ & $2^{(e-1)^2}$ & $\mathbf{2^{(e-1)^2 - \lfloor(e-2)/2\rfloor}}$ ($e\ge 2$) & $\mathbf{\lfloor\frac{e-2}{2}\rfloor}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Results}
+
+Our main theorems, summarized in Table~\ref{tab:summary} and Figure~\ref{fig:main}, uncover a sharp trichotomy governed by ramification and Pfaffian parity.
+
+\begin{theorem}[Odd-Prime Cyclotomic Congruence Classes]
+\label{thm:oddp}
+Let $p$ be an odd prime, $\OO_p^+=\Z[\zeta_p+\zeta_p^{-1}]$, and $\pp_+=(\pi_+)$ where $\pi_+=(1-\zeta_p)(1-\zeta_p^{-1})$. For every integer $e\ge 1$ and every integer $N \ge N_0(p,e) := (p-1)(2e^2-e-3)p^{e-1}$ (for $e\ge 2$; $N\ge 1$ for $e=1$), regardless of the residue class of $N\bmod p$, the number of congruence classes of $\chi_A(x)\bmod \pp_+^e\OO_p^+[x]$ as $A$ ranges over $\mathcal{S}_N(\mu_p)$ is
+\[
+|\mathcal{C}_N(\mu_p,\pp_+^e)| = p^{(e-1)^2}.
+\]
+In particular, for Eisenstein Seidel matrices ($\mu_3=\{1,\omega,\omega^2\}$), we have $|\mathcal{C}_N(\mu_3,3^e)| = 3^{(e-1)^2}$ ($1,3,81,19{,}683,\dots$) for every $e\ge 1$ and every $N \ge 2(2e^2-e-3)3^{e-1}$.
+\end{theorem}
+
+\begin{theorem}[Infinite Frobenius Congruence Law for Odd-Order Gaussian Seidel Matrices]
+\label{thm:frobenius}
+Let $N\ge 1$ be odd and $A\in\mathcal{S}_N(\mu_4)$, with $R_A(z) = 1 - Nz + \sum_{j=3}^N c_j z^j$. Define $b_0=b_1=1$, $b_2=0$, $b_j := (c_j/2^{\lfloor j/2\rfloor})\bmod 2 \in \F_2$ for $3\le j\le N$, and $b_j:=0$ for $j>N$. Write
+\[
+P(x) := \sum_{m\ge 0} b_{2m+1} x^m = A(x^2) + x B(x^2), \qquad E(y) := \sum_{m\ge 2} b_{2m} y^m \quad \text{in }\F_2[[y]],
+\]
+where $A(y)=\sum_{s\ge 0} b_{4s+1}y^s$ and $B(y)=\sum_{t\ge 0} b_{4t+3}y^t$. Then:
+\begin{enumerate}
+\item[(a)] \textbf{Graph invariance:} The entire binary vector $(b_3,b_4,\dots,b_N)$ depends exclusively on the underlying simple graph $G$ of off-diagonal $\pm i$-entries of $A$ (independent of all $\pm i$-orientations and all $-1$-entries), with $P(t^2) = \det(I_N + tG) \pmod{2}$.
+\item[(b)] \textbf{Universal Frobenius identity:} In $\F_2[[y]]$,
+\begin{equation}
+\label{eq:frobenius}
+y\,A(y)\,B(y) = E(y) + P(y) + 1 \pmod{2},
+\end{equation}
+equivalently, for every integer $r\ge 1$,
+\begin{equation}
+\label{eq:frobenius-coeff}
+\sum_{s=0}^{r-1} b_{4s+1}\,b_{4(r-1-s)+3} \equiv b_{2r} + b_{2r+1} \pmod{2}.
+\end{equation}
+\end{enumerate}
+In particular, $r=2$ yields the universal degree-$7$ quadratic congruence
+\[
+b_7 \equiv b_4 + (1+b_3)b_5 \pmod{2} \iff c_7 + 2c_4 + 2c_5 + c_3c_5 \equiv 0 \pmod{16},
+\]
+and $r=3$ yields $b_{11} \equiv b_6 + b_7 + b_5b_7 + b_3b_9 \equiv b_4 + b_4b_5 + b_6 + b_3b_9 \pmod{2}$.
+\end{theorem}
+
+Theorem~\ref{thm:frobenius} immediately explains a striking finite-$N$ transition phenomenon: whenever $4r-1 > N$, the boundary condition $b_j=0$ ($j>N$) converts~\eqref{eq:frobenius-coeff} into an extra algebraic constraint on the lower even bits $b_{2r}$. At $e=4$ ($\bmod\,16$), $r=3$ forces $b_6 = b_4(1+b_5)$ when $N=7$ (leaving $8/32$ bit patterns and $|\mathcal{C}_7(\mu_4,16)|=128$) and $b_6 = b_4(1+b_5) + b_3b_9$ when $N=9$, locking $b_6$ if and only if $b_3=0$ and yielding the Frobenius-induced intermediate count $|\mathcal{C}_9(\mu_4,16)| = 12\cdot 16 = 192 = 3\cdot 2^6$ (Corollary~\ref{cor:anomaly}). Once $N\ge 11$, $b_{11}$ enters the polynomial, unlocking $b_6$ to $256 = 2^8$ classes for every odd $N\ge 11$.
+
+\begin{theorem}[Gaussian $\mu_4$ Congruence Classes, Odd $N$]
+\label{thm:gauss-odd}
+For every $e\ge 1$ and every odd $N \ge N_0^{\mathrm{odd}}(e)$ (explicitly $N_0^{\mathrm{odd}}(e) = O(e^2 2^e)$ as in Proposition~\ref{prop:budgets}), the exact number of congruence classes of $\chi_A(x)\bmod 2^e\Z[x]$ over $\mathcal{S}_N(\mu_4)$ is
+\[
+|\mathcal{C}_N(\mu_4,2^e)| = \begin{cases} 1, & e=1,\\ 2^{(e-1)^2 - \lfloor (e-2)/2 \rfloor}, & e\ge 2. \end{cases}
+\]
+\end{theorem}
+
+\begin{theorem}[Gaussian $\mu_4$ Congruence Classes, Even $N$]
+\label{thm:gauss-even}
+For every $e\ge 1$ and every even $N \ge N_0^{\mathrm{even}}(e)$ (in both residue classes $N\equiv 0,2\pmod{4}$), the exact number of congruence classes of $\chi_A(x)\bmod 2^e\Z[x]$ over $\mathcal{S}_N(\mu_4)$ is
+\[
+|\mathcal{C}_N(\mu_4,2^e)| = \begin{cases} 1, & e=1,\\ 2^{(e-2)(e-1)}, & e\ge 2. \end{cases}
+\]
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/congruence_growth_and_frobenius.pdf}
+\caption{(a) Exact congruence exponent $\log_p |\mathcal{C}_N(\mu_q,\pp^e)|$ versus modulus exponent $e$ across real $\mu_2$ (Greaves--Yatsyna--Phan), Gaussian $\mu_4$ even/odd $N$, and odd-prime $\mu_p$, highlighting the Frobenius deficit $\lfloor(e-2)/2\rfloor$ for odd-$N$ Gaussian matrices. (b) Finite-$N$ phase transition of $|\mathcal{C}_N(\mu_4,16)|$ across odd $N=3,\dots,15$, displaying the non-power-of-$2$ anomaly $|\mathcal{C}_9(\mu_4,16)|=192=3\cdot 2^6$ forced by setting $b_{11}=0$ in the $r=3$ Frobenius law.}
+\label{fig:main}
+\end{figure}
+
+Our constructions yield two direct spectral applications developed in Section~\ref{sec:apps}: (i) minimal-degree $k$-th power-sum perturbation realizability for all $k\ge 3$ across $\mu_p$ and even-$N$ $\mu_4$, together with unconditional all-odd-$k$ sharpness of the universal even-$N$ Gaussian bound $v_2(\tr(A^k)-N^k)\ge \lceil k/2\rceil$ (Theorem~\ref{thm:trace-towers}), and (ii) an exact closed-form proof that the degree-$7$ Frobenius law forces $4\mid a_3$—eliminating the entire residue class $a_3\equiv 2\pmod{4}$ (asymptotically half of all Newton-admissible candidate spectra)—for $\mu_4$ complex equiangular lines at angle $\alpha=1/\sqrt{5}$ with $N=2d-3$ in every even dimension $d=2t\ge 4$ (Theorem~\ref{thm:sqrt5}).
+
+\section{Self-Contained Foundations: SMW Decomposition and Newton Bounds}
+\label{sec:foundations}
+
+To keep the exposition completely self-contained, we prove the unified Sherman--Morrison--Woodbury (SMW) factorization, the disjoint-union composition law, and the exact $p$-adic Newton valuation bounds for $\mathcal{S}_N(\mu_q)$ directly from first principles.
+
+Let $A\in\mathcal{S}_N(\mu_q)$ ($q=4$ or $q=p$ an odd prime). Write $\pi := 1-\zeta_q$ (so $\pi = 1-i$ for $q=4$ and $\pi = 1-\zeta_p$ for $q=p$) and set
+\[
+\widetilde{B} := J_N - A = \pi B,
+\]
+where $J_N = \mathbf{1}\mathbf{1}^T$ is the all-ones matrix and $B\in\Z[\zeta_q]^{N\times N}$ has zero diagonal (since $A_{uu}=1$ and $(1-\zeta_q^r)/(1-\zeta_q) = 1+\zeta_q+\dots+\zeta_q^{r-1}\in\Z[\zeta_q]$). Because $A$ is Hermitian, $\widetilde{B}$ is Hermitian.
+
+\begin{lemma}[Unified SMW Decomposition and Disjoint-Union Law]
+\label{lem:smw}
+Define $Q_A(z) := \det(I_N + z\widetilde{B}) = 1 + \sum_{j=2}^N q_j z^j \in \OO_q^+[z]$ and the walk generating series
+\[
+W_A(z) := z\bigl(N - \mathbf{1}^T(I_N + z\widetilde{B})^{-1}\mathbf{1}\bigr) = \sum_{r=1}^{\infty} (-1)^{r-1} u_r z^{r+1} \in z^2\OO_q^+[[z]], \qquad u_r := \mathbf{1}^T \widetilde{B}^r \mathbf{1}.
+\]
+Then:
+\begin{enumerate}
+\item[(i)] $R_A(z) = \det(I_N - zA) = Q_A(z)\bigl(1 - Nz + W_A(z)\bigr)$, with $q_1=0$ and $q_2=-u_1$.
+\item[(ii)] If $\widetilde{B} = \widetilde{B}_1 \oplus \dots \oplus \widetilde{B}_s \oplus 0_t$ is a block-diagonal direct sum of Hermitian blocks $\mathcal{B}_r$ of sizes $n_r$ ($\sum_{r=1}^s n_r + t = N$), then
+\begin{equation}
+\label{eq:disjoint}
+R_A(z) = \left(\prod_{r=1}^s Q_{\mathcal{B}_r}(z)\right)\left(1 - Nz + \sum_{r=1}^s W_{\mathcal{B}_r}(z)\right).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $I_N - zA = (I_N + z\widetilde{B}) - z\mathbf{1}\mathbf{1}^T$, the matrix determinant lemma gives
+\[
+R_A(z) = \det(I_N + z\widetilde{B})\bigl(1 - z\mathbf{1}^T(I_N+z\widetilde{B})^{-1}\mathbf{1}\bigr) = Q_A(z)\bigl(1 - Nz + W_A(z)\bigr).
+\]
+Because $\widetilde{B}$ is Hermitian with zero diagonal, $q_1 = \tr(\widetilde{B}) = 0$, $u_r = \mathbf{1}^T\widetilde{B}^r\mathbf{1} = \overline{u_r}\in\OO_q^+$, and $0 = c_2(A) = q_2 + u_1$. For (ii), $\det(I_N + z\widetilde{B}) = \prod_{r=1}^s Q_{\mathcal{B}_r}(z)$ and $\mathbf{1}^T(I_N+z\widetilde{B})^{-1}\mathbf{1} = t + \sum_{r=1}^s \mathbf{1}_{n_r}^T(I_{n_r}+z\widetilde{B}_r)^{-1}\mathbf{1}_{n_r}$; substituting $t = N - \sum n_r$ yields~\eqref{eq:disjoint}.
+\end{proof}
+
+\begin{lemma}[Tree Orientation Invariance]
+\label{lem:tree-inv}
+Let $T$ be a tree with edges weighted in $\mu_q\setminus\{1\}$. Reversing the orientation of any edge of $T$ (replacing $A_{uv}=\zeta$ by $\bar\zeta$) leaves $Q_T(z) = \det(I + z\widetilde{B}_T)$ completely unchanged.
+\end{lemma}
+
+\begin{proof}
+Because $T$ has no cycles, every permutation with nonzero weight in the Leibniz expansion of $\det(I+z\widetilde{B}_T)$ decomposes into fixed points and disjoint transpositions on edges $\{u,v\}$ of $T$. Each edge $\{u,v\}$ contributes only $-\widetilde{B}_{uv}\widetilde{B}_{vu} z^2 = -|1-A_{uv}|^2 z^2$, which is invariant under $A_{uv}\mapsto \overline{A_{uv}}$.
+\end{proof}
+
+\begin{proposition}[Newton Polygon Valuation Bounds]
+\label{prop:newton}
+Let $A\in\mathcal{S}_N(\mu_q)$ and $R_A(z)=1-Nz+\sum_{j=3}^N c_j z^j$.
+\begin{enumerate}
+\item[(a)] \textbf{Odd prime $q=p$:} For every $N\ge 1$ and $j\ge 1$, $v_{\pp_+}(q_j)\ge \lceil j/2\rceil$, $v_{\pp_+}(u_r)\ge \lceil r/2\rceil$ ($v_{\pp_+}(u_1)\ge 1$), and $v_{\pp_+}(c_j)\ge \lceil(j-1)/2\rceil$. Consequently,
+\[
+|\mathcal{C}_N(\mu_p,\pp_+^e)| \le p^{\sum_{j=3}^{2e-1}\bigl(e - \lceil(j-1)/2\rceil\bigr)} = p^{(e-1)^2}.
+\]
+\item[(b)] \textbf{Gaussian $q=4$:} For every $N\ge 1$, $v_2(q_j)\ge \lceil j/2\rceil$ and $v_2(u_r)\ge \lceil(r+1)/2\rceil$. Consequently:
+\begin{itemize}
+\item If $N$ is even, $v_2(c_j)\ge \lceil j/2\rceil$ for all $j\ge 1$, giving $|\mathcal{C}_N(\mu_4,2^e)| \le 2^{\sum_{j=3}^{2e-2}(e-\lceil j/2\rceil)} = 2^{(e-2)(e-1)}$ ($e\ge 2$).
+\item If $N$ is odd, $v_2(c_j)\ge \lfloor j/2\rfloor = \lceil(j-1)/2\rceil$ for all $j\ge 1$, giving the naive Newton upper bound $2^{\sum_{j=3}^{2e-1}(e-\lfloor j/2\rfloor)} = 2^{(e-1)^2}$.
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\widetilde{B}=\pi B$ has entries in $\pi\Z[\zeta_q]$, every $j\times j$ principal minor of $\widetilde{B}$ lies in $\pi^j\Z[\zeta_q]$, and every walk sum $u_r = \pi^r \mathbf{1}^T B^r \mathbf{1}$ lies in $\pi^r\Z[\zeta_q]$. Since $q_j, u_r \in \OO_q^+$ and $(\pi)^2 = (\pi_+)$ in $\Z[\zeta_q]$ (with $\pi_+ = 2$ for $q=4$), membership in $\pi^m\Z[\zeta_q]\cap\OO_q^+$ implies $v_{\pp_+}(\cdot)\ge \lceil m/2\rceil$. This yields $v_{\pp_+}(q_j)\ge \lceil j/2\rceil$ and $v_{\pp_+}(u_r)\ge \lceil r/2\rceil$. For $q=p$, $u_1 = \sum_{u<v}((1-A_{uv})+(1-\overline{A_{uv}})) = \sum_{u<v}|1-A_{uv}|^2 \in \pi_+\OO_p^+$, so $v_{\pp_+}(u_1)\ge 1$.
+
+For $q=4$, reducing $B=(J_N-A)/(1-i)$ modulo $\pi=1-i$ produces a symmetric zero-diagonal matrix $G\in\F_2^{N\times N}$ whose $1$-entries mark the $\pm i$-edges of $A$. In $\mathbf{1}^T G^r \mathbf{1} \bmod 2$, pairing each $r$-walk with its reversal cancels all non-palindromic walks; odd-length palindromic walks do not exist (zero diagonal), and even-length palindromic walks of length $r=2k$ contribute $\sum_v (G^k\mathbf{1})_v^2 \equiv \mathbf{1}^T G^k \mathbf{1}\pmod{2}$, which vanishes by induction on $v_2(r)$. Hence $\pi \mid \mathbf{1}^T B^r \mathbf{1}$ for all $r\ge 1$, upgrading $\pi^r \mid u_r$ to $\pi^{r+1}\mid u_r$ and $v_2(u_r)\ge \lceil(r+1)/2\rceil$.
+
+Expanding $c_j = q_j - N q_{j-1} + \sum_{r=1}^{j-1}(-1)^{r-1} u_r q_{j-1-r}$ from Lemma~\ref{lem:smw}(i):
+\begin{itemize}
+\item For $q=p$: $v_{\pp_+}(q_j)\ge\lceil j/2\rceil$, $v_{\pp_+}(Nq_{j-1})\ge\lceil(j-1)/2\rceil$, $v_{\pp_+}(u_1 q_{j-2})\ge 1+\lceil(j-2)/2\rceil=\lceil j/2\rceil$, and for $r\ge 2$, $v_{\pp_+}(u_r q_{j-1-r})\ge \lceil r/2\rceil + \lceil(j-1-r)/2\rceil \ge \lceil(j-1)/2\rceil$.
+\item For $q=4$: $v_2(u_r q_{j-1-r})\ge \lceil(r+1)/2\rceil + \lceil(j-1-r)/2\rceil \ge \lceil j/2\rceil$. When $N$ is even, $v_2(Nq_{j-1})\ge 1+\lceil(j-1)/2\rceil\ge\lceil j/2\rceil$; when $N$ is odd, $v_2(Nq_{j-1})\ge\lfloor j/2\rfloor$.
+\end{itemize}
+Since $\OO_p^+/\pp_+ \cong \F_p$, each $c_j\bmod\pp_+^e$ with $v_{\pp_+}(c_j)\ge v_j$ takes at most $p^{\max(0,e-v_j)}$ values; induction on $e$ (formalized in \texttt{CongruenceExponents.lean}) gives $\sum_{j=3}^{2e-1}(e-\lceil(j-1)/2\rceil) = (e-1)^2$ and $\sum_{j=3}^{2e-2}(e-\lceil j/2\rceil) = (e-2)(e-1)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:oddp}: All Odd Primes \texorpdfstring{$\mu_p$}{mu\_p}}
+\label{sec:oddp}
+
+To prove surjectivity onto all $p^{(e-1)^2}$ Newton-permitted congruence classes modulo $\pp_+^e$ for \emph{every} odd prime $p$, we combine the $4$-orientation end-edge toggle gadget with a Chebyshev $\Z$-basis of $\OO_p^+$.
+
+\begin{lemma}[Cyclotomic Power Cancellation]
+\label{lem:lte}
+Let $p$ be a prime ($p=2$ or odd), let $R = \OO_p^+$ with maximal ideal $\pp_+ = (\pi_+)$ (for $p=2$, take $R=\Z$, $\pi_+=2$), and let $Q(z) \in 1 + \pi_+ z^2 R[z]$. Then for every $e\ge 1$,
+\[
+Q(z)^{p^{e-1}} \equiv 1 \pmod{\pp_+^e R[z]}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $Q(z) = 1 + \pi_+ g(z)$ with $g(z)\in R[z]$, and set $d_p := v_{\pp_+}(p)$ ($d_2=1$, $d_p=(p-1)/2\ge 1$ for odd $p$). For $1\le j\le p^{e-1}$ with $t := v_p(j)$, we have $j\ge p^t$ and $v_p\bigl(\binom{p^{e-1}}{j}\bigr) = e - 1 - t$. Therefore
+\[
+v_{\pp_+}\!\left(\binom{p^{e-1}}{j}\pi_+^j\right) = (e - 1 - t)d_p + j \ge (e - 1 - t) + p^t \ge e,
+\]
+because $p^t \ge t + 1$ for all $p\ge 2$, $t\ge 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:oddp}]
+The upper bound is Proposition~\ref{prop:newton}(a); for $e=1$ the bound is $1$, realized by $J_N$. Assume $e\ge 2$ and let $d_p := (p-1)/2 = [\OO_p^+ : \Z]$ and $\alpha := \zeta_p + \zeta_p^{-1} = 2 - \pi_+$.
+
+For each length $L \in \{3, 4, \dots, 2e-1\}$ and each index $r \in \{1, 2, \dots, d_p\}$, consider the path $P_L$ on $L$ vertices with edges $e_0, e_1, \dots, e_{L-2}$. Define $w_{r,+} := 1-\zeta_p^r$, $w_{r,-} := 1-\zeta_p^{-r} = \overline{w_{r,+}}$, and abbreviate $w_\pm := w_{1,\pm}$. Fix the alternating interior orientation $\tau = (+1,-1,+1,-1,\dots)\in\{\pm 1\}^{L-3}$ on edges $e_1,\dots,e_{L-3}$. For $\sigma_0,\sigma_{L-2}\in\{\pm 1\}$, let $P_{L,r}^{(\sigma_0,\sigma_{L-2})}$ denote the Hermitian $\mu_p$-block on $P_L$ where:
+\begin{itemize}
+\item edge $e_0$ receives weight $w_{r,+}$ (if $\sigma_0=+1$) or $w_{r,-}$ (if $\sigma_0=-1$),
+\item edges $e_1,\dots,e_{L-3}$ receive weights $w_{\pm}$ according to $\tau$,
+\item edge $e_{L-2}$ receives weight $w_+$ (if $\sigma_{L-2}=+1$) or $w_-$ (if $\sigma_{L-2}=-1$).
+\end{itemize}
+Define the $4$-orientation formal difference
+\[
+\mathcal{T}_{L,r} := P_{L,r}^{(+1,+1)} + P_{L,r}^{(-1,-1)} - P_{L,r}^{(+1,-1)} - P_{L,r}^{(-1,+1)}.
+\]
+For any integer $a_{L,r}\in \{0,1,\dots,p^{e-1}-1\}$, realize $a_{L,r}\mathcal{T}_{L,r}$ physically as the disjoint union of $a_{L,r}$ copies each of $P_{L,r}^{(+,+)}, P_{L,r}^{(-,-)}$ and $(p^{e-1}-a_{L,r})$ copies each of $P_{L,r}^{(+,-)}, P_{L,r}^{(-,+)}$. Each pair $(L,r)$ uses a constant $2p^{e-1}$ copies of $P_L$ ($2 L p^{e-1}$ vertices), so summing over $3\le L\le 2e-1$ and $1\le r\le d_p$ uses exactly
+\[
+N_0(p,e) = \sum_{L=3}^{2e-1} d_p \cdot 2 L p^{e-1} = (p-1)(2e^2 - e - 3)p^{e-1}
+\]
+vertices. For any $N\ge N_0(p,e)$, pad with $N-N_0(p,e)$ isolated vertices. By Lemma~\ref{lem:tree-inv}, all four orientations of $P_{L,r}$ share the same $Q_{P_{L,r}}(z)\in 1+\pi_+ z^2\OO_p^+[z]$, so Lemma~\ref{lem:smw}(ii) and Lemma~\ref{lem:lte} yield
+\[
+R_A(z) \equiv 1 - Nz + \sum_{L=3}^{2e-1} \sum_{r=1}^{d_p} a_{L,r}\, W_{\mathcal{T}_{L,r}}(z) \pmod{\pp_+^e \OO_p^+[z]}.
+\]
+
+We now compute $W_{\mathcal{T}_{L,r}}(z)$ explicitly:
+\begin{enumerate}
+\item For every walk length $k < L-1$, no $k$-walk on $P_L$ can traverse both end edges $e_0$ and $e_{L-2}$; thus every $k$-walk cancels either in the $\sigma_0$-sum or in the $\sigma_{L-2}$-sum, giving $[z^d] W_{\mathcal{T}_{L,r}}(z) = 0$ identically over $\OO_p^+$ for all $2\le d < L$.
+\item For $k = L-1$, only the two end-to-end paths $0\to 1\to\dots\to L-1$ and its reversal survive. Observe that
+\[
+w_{r,+} - w_{r,-} = \zeta_p^{-r} - \zeta_p^r = U_{r-1}\!\left(\frac{\alpha}{2}\right)(\zeta_p^{-1} - \zeta_p) = U_{r-1}\!\left(\frac{\alpha}{2}\right)(w_+ - w_-),
+\]
+where $U_0(\alpha/2)=1$, $U_1(\alpha/2)=\alpha$, and $U_k(\alpha/2) = \alpha U_{k-1}(\alpha/2) - U_{k-2}(\alpha/2)$ is a monic polynomial of degree $k$ in $\alpha = \zeta_p+\zeta_p^{-1}$ over $\Z$. Moreover,
+\[
+(w_+ - w_-)^2 = (\zeta_p^{-1}-\zeta_p)^2 = \zeta_p^{-2}(1-\zeta_p^2)^2 = -(1+\zeta_p)^2\zeta_p^{-1}\pi_+ = -u_p\,\pi_+,
+\]
+where $u_p := 4 - \pi_+ \equiv 4 \pmod{\pp_+}$ is a unit in $\OO_p^+/\pp_+^e$ (since $p$ is odd). The $L-3$ interior edges under $\tau$ pair into $\lfloor(L-3)/2\rfloor$ factors $w_+ w_- = \pi_+$ plus either $0$ leftover edges ($L=2m+1$) or $1$ edge $w_+$ ($L=2m$). Summing the forward and reverse end-to-end paths gives
+\[
+[z^L] W_{\mathcal{T}_{L,r}}(z) = U_{r-1}\!\left(\frac{\alpha}{2}\right) \cdot \varepsilon_L\, u_p\, \pi_+^{v_L}, \qquad v_L := \left\lceil\frac{L-1}{2}\right\rceil,
+\]
+where $\varepsilon_{2m+1} = 2$ and $\varepsilon_{2m} = -1$ (using $w_+ + w_- = \pi_+$ in the even case).
+\end{enumerate}
+
+Since $\OO_p^+ = \Z[\alpha]$ has $\Z$-basis $\{1,\alpha,\dots,\alpha^{d_p-1}\}$ \cite{Washington1997} and each $U_{r-1}(\alpha/2)$ is monic of degree $r-1$ in $\alpha$ over $\Z$, the set $\{U_0(\alpha/2),\dots,U_{d_p-1}(\alpha/2)\}$ is a $\Z$-basis of $\OO_p^+$. Because $\varepsilon_L u_p \in (\OO_p^+/\pp_+^e)^\times$, as $(a_{L,1},\dots,a_{L,d_p})$ ranges over $\{0,1,\dots,p^{e-1}-1\}^{d_p}$ (note $p^{e-1}\OO_p^+ \subseteq \pp_+^{e-1}\OO_p^+$ and $v_L\ge 1$, so $p^{e-1}\pi_+^{v_L}\in\pp_+^e\OO_p^+$), the leading term $\sum_{r=1}^{d_p} a_{L,r}[z^L]W_{\mathcal{T}_{L,r}}(z)$ sweeps over \emph{every} residue class of $\pp_+^{v_L}/\pp_+^e$.
+Since $[z^d]W_{\mathcal{T}_{L,r}}(z)=0$ for $d<L$ and $v_{\pp_+}([z^d]W_{\mathcal{T}_{L,r}}(z))\ge v_d$ for $d>L$ (Proposition~\ref{prop:newton}(a)), choosing $(a_{L,r})$ sequentially for $L=3,4,\dots,2e-1$ solves a unitriangular system over $\OO_p^+/\pp_+^e$ and realizes all $p^{(e-1)^2}$ Newton-permitted polynomials.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:frobenius}: The Infinite Frobenius Law}
+\label{sec:frobenius}
+
+We now prove the central structural discovery of this paper: for odd-order Gaussian $\mu_4$ Seidel matrices, the normalized parity bits of $R_A(z)$ obey an exact infinite Frobenius generating-function identity over $\F_2[[y]]$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:frobenius}]
+Let $N$ be odd and $A\in\mathcal{S}_N(\mu_4)$, with $\widetilde{B}=J_N-A=(1-i)B$. Let $G\in\{0,1\}^{N\times N}$ be the symmetric zero-diagonal integer adjacency matrix of the underlying simple graph of $\pm i$-edges of $A$ (so $G_{uv}=1$ iff $A_{uv}\in\{\pm i\}$, and $G_{uv}=0$ iff $A_{uv}\in\{\pm 1\}$ or $u=v$). Write $D_G(t) := \det(I_N + tG) = \sum_{j=0}^N d_j(G) t^j \in \Z[t]$ and define the cofactor-sum polynomial
+\[
+F_G(t) := D_G(t)\,\mathbf{1}^T(I_N + tG)^{-1}\mathbf{1} = \mathbf{1}^T \adj(I_N + tG)\,\mathbf{1} \in \Z[t].
+\]
+We proceed in three completely self-contained steps.
+
+\medskip
+\noindent\textbf{Step 1: Graph invariance and SMW reduction to $F_{G,\mathrm{odd}}(t)/2$.}
+Recall from Lemma~\ref{lem:smw}(i) and Proposition~\ref{prop:newton}(b) that $R_A(z) = Q_A(z)(1 - Nz + W_A(z))$ with $q_0=1$, $q_1=0$, $2^{\lceil j/2\rceil}\mid q_j$, and $2^{\lceil(r+1)/2\rceil}\mid u_r$. Write
+\[
+\hat{q}_{2m} := \frac{q_{2m}}{2^m},\qquad \tilde{q}_{2m+1} := \frac{q_{2m+1}}{2^{m+1}},\qquad \hat{u}_{2k-1} := \frac{u_{2k-1}}{2^k}\in\Z.
+\]
+We first verify that $\hat{q}_{2m}$, $\tilde{q}_{2m+1}$, and $\hat{u}_{2k-1}$ modulo $2$ depend \emph{only} on $G$:
+\begin{itemize}
+\item \emph{Even minors $\hat{q}_{2m}\bmod 2$:} Every $-1$-edge has $\widetilde{B}_{uv}=2\in (1-i)^2\Z[i]$, whereas every $\pm i$-edge has $\widetilde{B}_{uv}\in\{1-i,1+i\}$. In any $2m\times 2m$ principal minor $\det(\widetilde{B}[S])$, any permutation $\sigma$ using at least one $-1$-edge contributes $0\pmod{2^{m+1}}$: if $\sigma=\sigma^{-1}$ is a fixed-point-free involution (product of $m$ disjoint transpositions), each $-1$-edge transposition contributes $-|2|^2 = -4$ instead of $-|1-i|^2 = -2$, so $2^{m+1}\mid\mathrm{wt}(\sigma)$ directly; if $\sigma\neq\sigma^{-1}$, then $\mathrm{wt}(\sigma)\in 2(1-i)^{2m-1}\Z[i]$, so $\mathrm{wt}(\sigma)+\mathrm{wt}(\sigma^{-1}) = 2\re(\mathrm{wt}(\sigma))\in 2^{m+1}\Z$. Thus
+\[
+\hat{q}_{2m} = \frac{q_{2m}}{2^m} \equiv \sum_{|S|=2m} \det(G[S]) \equiv \sum_{|S|=2m} \Pf(G[S]) =: p_m(G) \pmod{2},
+\]
+since $\det(G[S]) \equiv \Pf(G[S])^2 \equiv \Pf(G[S])\pmod{2}$ over $\F_2$, where $\Pf(G[S])\bmod 2$ is the number of perfect matchings of $G[S]$ modulo $2$. Note also that $d_{2m}(G) \equiv p_m(G) \pmod{2}$, so $D_G(t) \equiv \sum_{m\ge 0} p_m(G) t^{2m} = P(t^2)\pmod{2}$.
+\item \emph{Odd minors $\tilde{q}_{2m+1}\bmod 2$:} In $\det(\widetilde{B}[S])$ with $|S|=2m+1$, every derangement $\sigma$ on $S$ has an odd cycle, hence $\sigma\neq\sigma^{-1}$. Pair each $\sigma$ with $\sigma^{-1}$. If $\sigma$ uses any $-1$-edge (weight $2$), $\mathrm{wt}(\sigma)\in 2(1-i)^{2m}\Z[i]=2^{m+1}\Z[i]$, so $\mathrm{wt}(\sigma)+\mathrm{wt}(\sigma^{-1}) = 2\re(\mathrm{wt}(\sigma))\in 2^{m+2}\Z$, contributing $0\pmod{2}$ to $\tilde{q}_{2m+1}$. If $\sigma$ uses only $\pm i$-edges, $\mathrm{wt}(\sigma)\in (1-i)^{2m+1}\Z[i]$ is of the form $2^m(\pm 1\pm i)$, so $\mathrm{wt}(\sigma)+\mathrm{wt}(\sigma^{-1}) = 2\re(\mathrm{wt}(\sigma)) = \pm 2^{m+1} \equiv 2^{m+1}\pmod{2^{m+2}}$, independent of signs and orientations! Because the same pairing $\{\sigma,\sigma^{-1}\}$ in $d_{2m+1}(G) = \sum_{|S|=2m+1}\det(G[S])$ contributes $\pm 2$ per pair, $2\mid d_{2m+1}(G)$ and
+\[
+\tilde{q}_{2m+1} \equiv \frac{d_{2m+1}(G)}{2} \pmod{2}.
+\]
+\item \emph{Odd-length walks $\hat{u}_{2k-1}\bmod 2$:} Every $(2k-1)$-walk $w$ in $K_N$ has odd length and zero-diagonal steps, so $w\neq w^{\mathrm{rev}}$. Pairing $w$ with $w^{\mathrm{rev}}$: any walk using a $-1$-edge has $\mathrm{wt}(w)\in 2(1-i)^{2k-2}\Z[i]=2^k\Z[i]$, so $2\re(\mathrm{wt}(w))\in 2^{k+1}\Z$ ($0\pmod{2}$ in $\hat{u}_{2k-1}$). Every $(2k-1)$-walk using only $\pm i$-edges has $\mathrm{wt}(w)=2^{k-1}(\pm 1\pm i)$, so $2\re(\mathrm{wt}(w))=\pm 2^k \equiv 2^k\pmod{2^{k+1}}$, independent of all $\pm i$-orientations! Hence
+\[
+\hat{u}_{2k-1} \equiv \frac{\mathbf{1}^T G^{2k-1}\mathbf{1}}{2} \pmod{2}.
+\]
+\end{itemize}
+
+Now extract $b_j = (c_j/2^{\lfloor j/2\rfloor})\bmod 2$ from $c_j = q_j - N q_{j-1} + \sum_{r=1}^{j-1}(-1)^{r-1}u_r q_{j-1-r}$ (with $N\equiv 1\pmod{2}$):
+\begin{itemize}
+\item For odd $j = 2m+1$ ($m\ge 1$): $v_2(q_{2m+1})\ge m+1$ and $v_2(u_r q_{2m-r})\ge \lceil(r+1)/2\rceil+\lceil(2m-r)/2\rceil \ge m+1$ for every $1\le r\le 2m$. Only $-N q_{2m}$ survives modulo $2^{m+1}$, yielding
+\[
+b_{2m+1} \equiv \hat{q}_{2m} \equiv p_m(G) \pmod{2}.
+\]
+\item For even $j = 2m$ ($m\ge 2$): $v_2(u_{2k} q_{2m-1-2k})\ge (k+1)+(m-k) = m+1$ vanishes modulo $2^{m+1}$. The surviving terms modulo $2^{m+1}$ are $q_{2m}$, $-N q_{2m-1}$, and $u_{2k-1}q_{2m-2k}$ ($1\le k\le m$), yielding
+\[
+b_{2m} \equiv \hat{q}_{2m} + \tilde{q}_{2m-1} + \sum_{k=1}^{m} \hat{u}_{2k-1}\,\hat{q}_{2m-2k} \pmod{2}.
+\]
+\end{itemize}
+This immediately proves part~(a) (graph invariance of $(b_3,\dots,b_N)$ and $P(t^2)\equiv D_G(t)\pmod{2}$). Moreover, summing the formula for $b_{2m} + b_{2m+1}$ (recalling $b_{2m+1}\equiv \hat{q}_{2m}$ cancels $\hat{q}_{2m}$, and $b_2+b_3 = b_3 = \hat{u}_1$ at $m=1$) over $m\ge 1$ gives in $\F_2[[y]]$:
+\begin{equation}
+\label{eq:rhs-smw}
+\begin{aligned}
+E(y) + P(y) + 1
+&= \sum_{m=1}^{\infty}(b_{2m}+b_{2m+1})y^m \\
+&\equiv y\left(\sum_{m=1}^{\infty}\frac{d_{2m+1}(G)}{2}y^m + P(y)\sum_{k=1}^{\infty}\frac{\mathbf{1}^T G^{2k-1}\mathbf{1}}{2}y^{k-1}\right) \pmod{2}.
+\end{aligned}
+\end{equation}
+On the other hand, write $D_G(t) = D_{\mathrm{even}}(t^2) + 2t\widetilde{D}_{\mathrm{odd}}(t^2)$ and $\mathbf{1}^T(I_N+tG)^{-1}\mathbf{1} = W_{\mathrm{even}}(t^2) - 2t\widehat{W}_{\mathrm{odd}}(t^2)$, where $\widetilde{D}_{\mathrm{odd}}(y) = \sum_{m\ge 1}\frac{d_{2m+1}(G)}{2}y^m$ and $\widehat{W}_{\mathrm{odd}}(y) = \sum_{k\ge 1}\frac{\mathbf{1}^T G^{2k-1}\mathbf{1}}{2}y^{k-1}$ (noting $d_1(G)=0$). Expanding the product
+\[
+F_G(t) = \bigl(D_{\mathrm{even}}(t^2) + 2t\widetilde{D}_{\mathrm{odd}}(t^2)\bigr)\bigl(W_{\mathrm{even}}(t^2) - 2t\widehat{W}_{\mathrm{odd}}(t^2)\bigr)
+\]
+isolates the odd-degree part explicitly as
+\[
+\frac{F_{G,\mathrm{odd}}(t)}{2t} = \widetilde{D}_{\mathrm{odd}}(t^2)\,W_{\mathrm{even}}(t^2) - D_{\mathrm{even}}(t^2)\,\widehat{W}_{\mathrm{odd}}(t^2).
+\]
+As shown in Proposition~\ref{prop:newton}, $2\mid \mathbf{1}^T G^r \mathbf{1}$ for all $r\ge 1$, so $W_{\mathrm{even}}(t^2) = N + \sum_{k\ge 1}(\mathbf{1}^T G^{2k}\mathbf{1})t^{2k} \equiv N \equiv 1\pmod{2}$, while $D_{\mathrm{even}}(t^2)\equiv P(t^2)\pmod{2}$. Reducing modulo $2$ therefore yields $\widetilde{D}_{\mathrm{odd}}(t^2) + P(t^2)\widehat{W}_{\mathrm{odd}}(t^2)$, matching~\eqref{eq:rhs-smw} at $y=t^2$:
+\begin{equation}
+\label{eq:rhs-F}
+\frac{E(t^2) + P(t^2) + 1}{t^2} \equiv \frac{F_{G,\mathrm{odd}}(t)}{2t} \pmod{2}.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 2: Diagonal elimination and Cayley's Pfaffian minor identity.}
+Because $I_N+tG$ is symmetric, $\adj(I_N+tG)$ is symmetric, so
+\[
+F_G(t) = \tr\bigl(\adj(I_N+tG)\bigr) + 2\sum_{1\le i<j\le N} \adj(I_N+tG)_{ij}.
+\]
+By Jacobi's identity $\frac{d}{dt}D_G(t) = \tr\bigl(\adj(I_N+tG)G\bigr)$ and $\tr\bigl(\adj(I_N+tG)(I_N+tG)\bigr) = N D_G(t)$, the diagonal trace equals $\tr(\adj(I_N+tG)) = N D_G(t) - t D_G'(t)$. Its $[t^{2m+1}]$-coefficient is $(N-(2m+1))d_{2m+1}(G)$, which is divisible by $4$ because $N$ is odd (so $N-(2m+1)$ is even) and $2\mid d_{2m+1}(G)$! Therefore the diagonal sum vanishes in $F_{G,\mathrm{odd}}(t)/2 \pmod{2}$, leaving
+\[
+\Bigl[\frac{F_{G,\mathrm{odd}}(t)}{2t}\Bigr]_{t^{2m}} \equiv \sum_{1\le i<j\le N} \Bigl[\adj(I_N+tG)_{ij}\Bigr]_{t^{2m+1}} \pmod{2}.
+\]
+Expanding the cofactor $\adj(I_N+tG)_{ij} = (-1)^{i+j}\det\bigl((I_N+tG)^{(j,i)}\bigr)$ over $\F_2[t]$ by selecting diagonal $1$-entries outside a subset $S\subseteq[N]\setminus\{i,j\}$ of size $2m$ gives
+\[
+\Bigl[\adj(I_N+tG)_{ij}\Bigr]_{t^{2m+1}} \equiv \sum_{\substack{S\subseteq [N]\setminus\{i,j\}\\|S|=2m}} \det\bigl(G[S\cup\{i\}, S\cup\{j\}]\bigr) \pmod{2}.
+\]
+Let $T := S\cup\{i,j\}$ ($|T|=2m+2$ even) and $H := G[T]$. Over any commutative ring (and hence over $\F_2$ by lifting $H$ to an integer skew-symmetric matrix $\widetilde{H}$ with $\widetilde{H}\equiv H\pmod{2}$), Cayley's Pfaffian minor identity holds: for any skew-symmetric matrix $\widetilde{H}$ of even order, $\widetilde{H}\cdot K = \Pf(\widetilde{H}) I$ where $K_{ij} = \pm \Pf(\widetilde{H}^{(i,j)})$, while $\widetilde{H}\cdot\adj(\widetilde{H}) = \det(\widetilde{H}) I = \Pf(\widetilde{H})^2 I$; cancelling $\Pf(\widetilde{H})$ over the polynomial ring of generic skew-symmetric entries gives $\adj(\widetilde{H})_{ij} = \pm \Pf(\widetilde{H})\Pf(\widetilde{H}^{(i,j)})$. Reducing modulo $2$ yields
+\[
+\det\bigl(G[S\cup\{i\}, S\cup\{j\}]\bigr) \equiv \Pf(G[T])\,\Pf(G[S]) \pmod{2}.
+\]
+Summing over all unordered pairs $\{i,j\}$ and $S\subseteq[N]\setminus\{i,j\}$ with $|S|=2m$, we obtain
+\begin{equation}
+\label{eq:psi}
+\Bigl[\frac{F_{G,\mathrm{odd}}(t)}{2t}\Bigr]_{t^{2m}} \equiv \Psi_m(G) := \sum_{|T|=2m+2} \Pf(G[T]) \sum_{\substack{S\subset T\\|S|=2m}} \Pf(G[S]) \pmod{2}.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 3: Symmetric-difference matching involution.}
+Recall that $[y^m](A(y)B(y)) = [x^{2m}](P(x)P'(x)) = \sum_{a+b=2m+1,\, b\text{ odd}} p_a(G)p_b(G) \pmod{2}$. We show that $\Psi_m(G)$ equals this same sum modulo $2$ via a direct involution on pairs of matchings of $G$:
+\begin{itemize}
+\item On the left-hand side, $\Psi_m(G)\bmod 2$ counts ordered pairs $(M, M')$ of matchings of $G$ with $|M|=m+1$, $|M'|=m$, and $V(M')\subset V(M)$ (so $V(M)\setminus V(M') = \{i,j\}$ consists of two vertices). Consider the symmetric difference $M\triangle M'$. Every vertex of $V(M')$ has degree $1$ in $M$ and $1$ in $M'$ (hence degree $0$ or $2$ in $M\triangle M'$), while $i,j$ have degree $1$ in $M$ and $0$ in $M'$. Therefore $M\triangle M'$ consists of \emph{exactly one} alternating path $P$ of odd length $2k+1$ ($k+1$ edges in $M$, $k$ edges in $M'$) connecting $i$ and $j$, plus zero or more alternating even cycles, while $M\cap M'$ consists of $m-k$ vertex-disjoint shared edges. If $M\triangle M'$ contains any even cycle, swapping $M\leftrightarrow M'$ on the lexicographically first even cycle is a fixed-point-free involution preserving $|M|=m+1$, $|M'|=m$, and $V(M')\subset V(M)$. Thus $\Psi_m(G)\bmod 2$ equals the parity of the set $\mathcal{U}_m(G)$ of configurations consisting of one simple odd-length path $P$ (length $2k+1\ge 1$) together with $m-k$ vertex-disjoint edges outside $V(P)$.
+\item On the right-hand side, $\sum_{a+b=2m+1,\,b\text{ odd}} p_a(G)p_b(G) \bmod 2$ counts ordered pairs $(M_1, M_2)$ of matchings of $G$ with $|M_1|+|M_2|=2m+1$ and $|M_2|$ odd. Consider $M_1\triangle M_2$, whose connected components are alternating even cycles, alternating even-length paths, and alternating odd-length paths:
+\begin{enumerate}
+\item If $M_1\triangle M_2$ has any even cycle or even-length path, swapping $M_1\leftrightarrow M_2$ on the lexicographically first such component preserves both $|M_1|$ and $|M_2|$, giving a fixed-point-free involution.
+\item Among remaining pairs (only $s$ odd-length alternating paths plus shared edges $M_1\cap M_2$), since $|M_1|+|M_2|=2m+1$ is odd and each shared edge contributes $2$, the number $s$ of odd-length paths must be odd ($s\ge 1$). If $s\ge 3$, simultaneously swapping $M_1\leftrightarrow M_2$ along the lexicographically first \emph{two} odd-length paths $P_1, P_2$ changes $|M_2|$ by $0$ or $\pm 2$, preserving both $|M_1|+|M_2|=2m+1$ and the odd parity of $|M_2|$, giving a fixed-point-free involution.
+\item The sole survivors have $s=1$: a single odd-length path $P$ of length $2k+1$ plus $m-k$ vertex-disjoint shared edges $M_1\cap M_2$. For each configuration in $\mathcal{U}_m(G)$, there are two ways to alternate the edges of $P$ between $M_1$ and $M_2$, yielding $|M_2| = (m-k)+k = m$ or $|M_2| = (m-k)+k+1 = m+1$; \emph{exactly one} of these two has odd $|M_2|$!
+\end{enumerate}
+\end{itemize}
+Hence both $\Psi_m(G)$ and $[y^m](A(y)B(y))$ equal $|\mathcal{U}_m(G)|\bmod 2$ for every $m\ge 0$. Combining~\eqref{eq:rhs-F} and~\eqref{eq:psi} yields $y A(y)B(y) = E(y)+P(y)+1 \pmod{2}$, completing the proof.
+\end{proof}
+
+\begin{corollary}[Finite-$N$ Transition and Intermediate Count $192$ at Modulus $16$]
+\label{cor:anomaly}
+For odd order $N$ and modulus $2^4=16$, let $\mathbf{b}=(b_3,b_4,b_5,b_6,b_7)\in\F_2^5$.
+\begin{enumerate}
+\item[(i)] At $N=7$, setting $b_9=b_{11}=0$ in~\eqref{eq:frobenius-coeff} ($r=2,3$) forces both $b_7 = b_4+(1+b_3)b_5$ and $b_6 = b_4(1+b_5)$, leaving at most $8$ of $32$ parity patterns and giving $|\mathcal{C}_7(\mu_4,16)| \le 16\cdot 8 = 128 = 2^7$, with equality attained.
+\item[(ii)] At $N=9$, setting $b_{11}=0$ in~\eqref{eq:frobenius-coeff} ($r=3$) forces $b_6 = b_4(1+b_5) + b_3 b_9$, which locks $b_6 = b_4(1+b_5)$ whenever $b_3=0$ (4 patterns) while leaving $b_6\in\{0,1\}$ free whenever $b_3=1$ (8 patterns), leaving at most $12$ of $32$ parity patterns and yielding the Frobenius-induced non-power-of-$2$ count
+\[
+|\mathcal{C}_9(\mu_4,16)| = 16\cdot 12 = 192 = 3\cdot 2^6.
+\]
+\item[(iii)] For \emph{every} odd $N\ge 11$, $|\mathcal{C}_N(\mu_4,16)| = 256 = 2^8$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+From~\eqref{eq:frobenius-coeff} at $r=2$ and $r=3$, $b_7 = b_4+(1+b_3)b_5$ and $b_{11} = b_6 + b_7(1+b_5) + b_3 b_9 = b_6 + b_4(1+b_5) + b_3 b_9$ (using $(1+b_5)^2 = 1+b_5$ and $b_5(1+b_5)=0$ in $\F_2$). Setting $b_9=b_{11}=0$ ($N=7$) or $b_{11}=0$ ($N=9$) proves the upper bounds $128$, $192$, and $256$ ($N\ge 11$) purely algebraically.
+For exact attainment across all odd $N\ge 11$, observe the \emph{periodic padding monotonicity} from Lemma~\ref{lem:smw}(ii): adjoining $16$ isolated vertices ($\widetilde{B}\mapsto \widetilde{B}\oplus 0_{16}$, shifting $N\mapsto N+16$) gives
+\[
+R_{A\oplus 0_{16}}(z) = Q_A(z)\bigl(1 - (N+16)z + W_A(z)\bigr) \equiv R_A(z) \pmod{16\Z[z]},
+\]
+so $|\mathcal{C}_{N+16}(\mu_4,16)| \ge |\mathcal{C}_N(\mu_4,16)|$ for every $N\ge 1$. Our zero-float verifier (Section~\ref{sec:verification}) constructs explicit realizing matrices attaining all $128$ classes at $N=7$, all $192$ classes at $N=9$, and all $256$ classes at each of the eight odd orders $N\in\{11,13,15,17,19,21,23,25\}$ (a complete residue period modulo $16$). Periodic padding $N\mapsto N+16$ therefore proves $|\mathcal{C}_N(\mu_4,16)| = 256$ for every odd $N\ge 11$.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:gauss-odd} and~\ref{thm:gauss-even}: Gaussian \texorpdfstring{$\mu_4$}{mu\_4} All-\texorpdfstring{$e$}{e} Bijections}
+\label{sec:gauss}
+
+We prove matching all-$e$ upper and lower bounds for Gaussian $\mu_4$ Seidel matrices (both odd and even $N$) in two cleanly decoupled stages: \textbf{Stage~1} (Cassini path-unions realizing the entire admissible mod-$2$ base layer) and \textbf{Stage~2} (additive $Q\equiv 1\pmod{2^e}$ single-edge and end-edge path-toggle gadgets realizing every higher bit independently).
+
+\subsection{Stage 1: Cassini Path-Unions for the Base Layer}
+
+For any $n\ge 0$, let $P_n^{(+)}$ be the path on $n$ vertices with all $n-1$ edges weighted by $w_+ = 1-i$ (so $A_{j,j+1}=i$). By expanding $\det(I_n + z\widetilde{B}_{P_n^{(+)}})$ along the last vertex, $Q_{P_n}(z)$ obeys the Chebyshev recurrence $Q_{P_0}=Q_{P_1}=1$, $Q_{P_n}(z) = Q_{P_{n-1}}(z) - 2z^2 Q_{P_{n-2}}(z)$. Setting $F_n(x) := P_{P_n}(x) = \sum_{j\ge 0} \bigl([z^{2j}]Q_{P_n}(z)/2^j\bigr)x^j \in \F_2[x]$, we obtain the Fibonacci polynomial recurrence over $\F_2[x]$:
+\[
+F_0(x) = 1, \qquad F_1(x) = 1, \qquad F_{n+2}(x) = F_{n+1}(x) + x F_n(x) \pmod{2}.
+\]
+
+\begin{lemma}[Cassini Identity over $\F_2{[x]}$ and Path-Union Generators]
+\label{lem:cassini}
+For every $n\ge 0$,
+\begin{equation}
+\label{eq:cassini}
+F_{n+2}(x)\,F_n(x) + F_{n+1}(x)^2 = x^{n+1} \quad \text{in }\F_2[x].
+\end{equation}
+Consequently, for every $e\ge 2$, choose $S := 2^s \ge \max(2^{e-1}, 2e)$ (specifically $S = 2^{e-1}$ for $e\ge 4$, and $S=8$ for $e=2,3$). For every $k\ge 1$, the disjoint union of paths
+\[
+G_k := P_{k+1}^{(+)} \sqcup P_{k-1}^{(+)} \sqcup (S - 2) P_k^{(+)}
+\]
+(where $P_0^{(+)}=\emptyset$) satisfies $P_{G_k}(x) \equiv 1 + x^k + O(x^{k+1}) \pmod{x^S}$ in $\F_2[[x]]$.
+\end{lemma}
+
+\begin{proof}
+We prove~\eqref{eq:cassini} by induction on $n$ (formalized choice-free in \texttt{FrobeniusAlgebra.lean}). For $n=0$, $F_2 F_0 + F_1^2 = (1+x)\cdot 1 + 1 = x$. For $n+1$,
+\begin{align*}
+F_{n+3} F_{n+1} + F_{n+2}^2
+&= (F_{n+2}+xF_{n+1})F_{n+1} + F_{n+2}(F_{n+1}+xF_n) \\
+&= x\bigl(F_{n+2}F_n + F_{n+1}^2\bigr) = x\cdot x^{n+1} = x^{n+2} \pmod{2}.
+\end{align*}
+Since $F_k(x)\in 1+x\F_2[x]$ and $S=2^s$, Frobenius gives $F_k(x)^S = F_k(x^S) \equiv 1\pmod{x^S}$. Because $P_{G\sqcup H}(x) = P_G(x)P_H(x)$, we obtain
+\begin{align*}
+P_{G_k}(x) &= F_{k+1}(x)F_{k-1}(x)F_k(x)^{S-2} \\
+&\equiv \frac{F_{k+1}(x)F_{k-1}(x)}{F_k(x)^2} = 1 + \frac{x^k}{F_k(x)^2} \equiv 1 + x^k + O(x^{k+1}) \pmod{x^S}. \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{Stage 2: Additive \texorpdfstring{$Q\equiv 1\pmod{2^e}$}{Q = 1 (mod 2\^{}e)} Walk-Toggle Gadgets}
+
+For Gaussian $\mu_4$, the $4$-orientation gadget $\mathcal{T}_L$ has double-toggle factor $(w_+ - w_-)^2 = (-2i)^2 = -4$, which loses one factor of $2$ compared to Eisenstein $\mu_3$; we recover the exact valuation $2^{k+1} z^{2k+1}$ at odd degrees via a \emph{single-edge toggle with subpath subtraction}.
+
+\begin{lemma}[Gaussian Single-Edge and End-Edge Toggle Gadgets]
+\label{lem:gauss-gadgets}
+Let $e\ge 2$ and $S_e := 2^{e-1}$.
+\begin{enumerate}
+\item[(a)] \textbf{Odd-degree gadget $\Delta^{(1)}_{2k+1}$ ($k\ge 1$):} Let $P_L^{(+)} = P_L^{(+1,+1,\dots,+1)}$ and $P_L^{(-)} = P_L^{(-1,+1,\dots,+1)}$ (identical except edge $e_0$ is flipped from $+i$ to $-i$). Define the formal difference
+\[
+\Delta^{(1)}_{2k+1} := \bigl(P_{2k+1}^{(-)} - P_{2k+1}^{(+)}\bigr) - \bigl(P_{2k}^{(-)} - P_{2k}^{(+)}\bigr),
+\]
+realized physically for any multiplicity $a\in\{0,1,\dots,S_e-1\}$ by taking $a$ copies of $P_{2k+1}^{(-)}, P_{2k}^{(+)}$ and $(S_e-a)$ copies of $P_{2k+1}^{(+)}, P_{2k}^{(-)}$. Then:
+\begin{itemize}
+\item $Q_{\Delta^{(1)}_{2k+1}}(z) \equiv 1 \pmod{2^e\Z[z]}$;
+\item $[z^d] W_{\Delta^{(1)}_{2k+1}}(z) = 0$ identically over $\Z$ for all $2\le d \le 2k$;
+\item $[z^{2k+1}] W_{\Delta^{(1)}_{2k+1}}(z) = \pm 2^{k+1}$ (specifically $-2^{k+1}$ if $k\equiv 1,2\pmod{4}$ and $+2^{k+1}$ if $k\equiv 0,3\pmod{4}$);
+\item for every $d > 2k+1$, $v_2\bigl([z^d] W_{\Delta^{(1)}_{2k+1}}(z)\bigr) \ge \lfloor d/2\rfloor + 1$ (in particular, $2^{j+1} \mid [z^{2j}] W_{\Delta^{(1)}_{2k+1}}(z)$ for every even $d=2j$).
+\end{itemize}
+\item[(b)] \textbf{Even-degree gadget $\mathcal{T}_{2r}$ ($r\ge 2$):} Using the $4$-orientation end-edge toggle $\mathcal{T}_{2r} = P_{2r}^{(+,\tau,+)} + P_{2r}^{(-,\tau,-)} - P_{2r}^{(+,\tau,-)} - P_{2r}^{(-,\tau,+)}$ with alternating interior $\tau$ (realized with $2S_e$ copies of $P_{2r}$), we have $Q_{\mathcal{T}_{2r}}(z)\equiv 1\pmod{2^e\Z[z]}$, $[z^d] W_{\mathcal{T}_{2r}}(z)=0$ for $2\le d < 2r$, $[z^{2r}] W_{\mathcal{T}_{2r}}(z) = \pm 2^{r+1}$, and $v_2([z^d] W_{\mathcal{T}_{2r}}(z))\ge \lceil d/2\rceil + 1$ for all $d > 2r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In both (a) and (b), $Q\equiv 1\pmod{2^e}$ follows immediately from Lemma~\ref{lem:tree-inv} and Lemma~\ref{lem:lte} ($p=2$).
+
+For (a), consider any walk $w$ of length $r$ on $P_{2k+1}$. If $w$ never traverses edge $e_0$, it cancels between $P_{2k+1}^{(-)}$ and $P_{2k+1}^{(+)}$ (and similarly on $P_{2k}$). If $w$ traverses $e_0$ but never reaches vertex $2k$ (i.e.\ never traverses the last edge $e_{2k-1}$), it lies completely inside $P_{2k}$ and cancels identically between $(P_{2k+1}^{(-)}-P_{2k+1}^{(+)})$ and $(P_{2k}^{(-)}-P_{2k}^{(+)})$. Thus every walk of length $r < 2k$ vanishes identically, proving $[z^d] W_{\Delta^{(1)}_{2k+1}} = 0$ for $2\le d\le 2k$.
+
+At $r=2k$, only the two end-to-end walks survive, giving
+\[
+[z^{2k+1}] W_{\Delta^{(1)}_{2k+1}} = (-1)^{2k-1}\cdot 2\re\!\Bigl((w_- - w_+) w_+^{2k-1}\Bigr) = -2\re\!\Bigl((2i)(1-i)^{2k-1}\Bigr).
+\]
+Since $(1-i)^2 = -2i$, we have $(2i)(1-i)^{2k-1} = (2+2i)(-2i)^{k-1}$, whose real part is $\pm 2^k$ (period $4$ in $k$, formalized in \texttt{GadgetValuations.lean}), so $[z^{2k+1}] W_{\Delta^{(1)}_{2k+1}} = \pm 2^{k+1}$.
+
+For general $d = r+1 > 2k+1$, let a walk $w$ of length $r$ traverse edge $e_0$ $a$ times forward and $b$ times backward, with $m=\min(a,b)$ and $s=|a-b|\ge 1$ (if $s=0$, edge $e_0$ contributes $|1-i|^{2m}=2^m$ in both orientations and cancels). Since $(1+i)(1-i)=2$, the toggled edge $e_0$ contributes
+\[
+\pm 2^m\bigl((1+i)^s - (1-i)^s\bigr) = \pm 2^m \cdot 2i\,\im\bigl((1+i)^s\bigr) \in 2^{m + \lfloor s/2\rfloor + 1} i\Z,
+\]
+which has $\pi$-adic valuation at least $2m + 2\lfloor s/2\rfloor + 2$. The remaining $r-2m-s$ steps lie in $\pi^{r-2m-s}\Z[i]$, so the total $\pi$-adic valuation of $\mathrm{wt}_\Delta(w)$ is at least
+\[
+2m + 2\lfloor s/2\rfloor + 2 + (r - 2m - s) = r + 2 + 2\lfloor s/2\rfloor - s \ge r + 1.
+\]
+Summing $w$ and $w^{\mathrm{rev}}$ takes $2\re(\mathrm{wt}_\Delta(w))$:
+\begin{itemize}
+\item If $d=2j$ is even ($r=2j-1$), $\mathrm{wt}_\Delta(w)\in \pi^{2j}\Z[i] = 2^j\Z[i]$, so $2\re(\mathrm{wt}_\Delta(w))\in 2^{j+1}\Z$.
+\item If $d=2j+1$ is odd ($r=2j$), $\mathrm{wt}_\Delta(w)\in \pi^{2j+1}\Z[i] = 2^j(1-i)\Z[i]$, so $2\re(\mathrm{wt}_\Delta(w))\in 2^{j+1}\Z$.
+\end{itemize}
+Hence $v_2([z^d]W_{\Delta^{(1)}_{2k+1}})\ge \lfloor d/2\rfloor + 1$ for every $d\ge 2k+1$.
+
+For (b), every walk in $\mathcal{T}_{2r}$ must traverse both $e_0$ and $e_{2r-2}$ (each contributing $v_\pi\ge 2$ from $\pm 2i$), killing all $d < 2r$; at $d=2r$, the two end-to-end paths contribute $(-1)^{2r-2}\cdot (-4)\cdot 2\re\bigl((1-i)^{r-1}(1+i)^{r-2}\bigr) = -8\cdot 2^{r-2} = -2^{r+1}$. For $d=r'+1 > 2r$, both end edges contribute $2i\im((1\pm i)^{s_j})$ so the total $\pi$-adic valuation is at least $r'+2$, yielding $2\re(\cdot)\in 2^{\lceil(r'+1)/2\rceil+1}\Z = 2^{\lceil d/2\rceil+1}\Z$.
+\end{proof}
+
+\subsection{Completing the Proofs of Theorems~\ref{thm:gauss-odd} and~\ref{thm:gauss-even}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gauss-odd} (Gaussian $\mu_4$, Odd $N$)]
+For $e=1$ the bound is $1$; assume $e\ge 2$.
+
+\emph{Upper bound:} By Proposition~\ref{prop:newton}(b), the Newton polygon permits at most $(e-1)^2$ independent bits across $c_3,\dots,c_{2e-1}\pmod{2^e}$. By Theorem~\ref{thm:frobenius}(b), for each integer $r$ with $2\le r\le \lfloor e/2\rfloor$ (giving $\lfloor(e-2)/2\rfloor$ constraints corresponding to $4r-1\le 2e-1$), equation~\eqref{eq:frobenius-coeff} uniquely expresses $b_{4r-1}$ as a Boolean polynomial in strictly lower-degree bits $(b_3,\dots,b_{4r-2})$. Each such $r$ removes one independent bit, giving
+\[
+|\mathcal{C}_N(\mu_4,2^e)| \le 2^{(e-1)^2 - \lfloor(e-2)/2\rfloor}.
+\]
+
+\emph{Lower bound (Stage~1 + Stage~2):}
+For Stage~1, let $K_e := \{1,2,\dots,e-1\} \cup \{2m-1 : \lfloor e/2\rfloor + 1 \le m \le e-1\}$; note $|K_e| = (e-1) + (e-1-\lfloor e/2\rfloor) = (2e-3) - \lfloor(e-2)/2\rfloor$. For any target Frobenius-admissible base bit vector $(b_3,b_4,\dots,b_{2e-1})\in\F_2^{2e-3}$, define the polynomial $P(x) = 1 + \sum_{k=1}^{2e-3} p_k x^k \in 1+x\F_2[x]$ by setting:
+\begin{itemize}
+\item $p_m := b_{2m+1}$ for $1\le m\le e-1$,
+\item $p_{2m-1} := b_{2m} + b_{2m+1} + \sum_{s=1}^{m-1} p_{2s} p_{2(m-1-s)+1}$ for $\lfloor e/2\rfloor + 1 \le m \le e-1$ (with $b_{2e-1}=p_{e-1}$ and $p_{2s}:=0$ for $2s\ge e$).
+\end{itemize}
+By Lemma~\ref{lem:cassini}, the multiplicative group $(1+x\F_2[x])/(x^{2e-2})$ is generated unitriangularly by $\{P_{G_k}(x) = 1 + x^k + O(x^{k+1})\}_{k=1}^{2e-3}$ (in fact, since $p_{2s}$ for $2s\ge e$ does not affect $b_3,\dots,b_{2e-1}$, only the $|K_e|$ generators $\{G_k : k\in K_e\}$ are required, each included with multiplicity $0$ or $1$!). By Theorem~\ref{thm:frobenius}, the resulting Stage-1 block $A_0$ (with $Q_0(z), W_0(z)$) realizes $(b_3,b_4,\dots,b_{2e-1})$ exactly.
+
+For Stage~2, add disjoint copies of $\Delta^{(1)}_{2k+1}$ ($1\le k\le e-2$) and $\mathcal{T}_{2r}$ ($2\le r\le e-2$) to $A_0$. Since $Q_{\text{gadget}}(z)\equiv 1\pmod{2^e}$, Lemma~\ref{lem:smw}(ii) gives
+\[
+R_{A_0\oplus\mathcal{G}}(z) \equiv R_{A_0}(z) + Q_0(z)\,W_{\mathcal{G}}(z) \pmod{2^e}.
+\]
+Because $v_2(q_{0,j})\ge \lceil j/2\rceil$ and $v_2([z^d]W_{\mathcal{G}})\ge \lfloor d/2\rfloor + 1$ for every gadget $\mathcal{G}\in\{\Delta^{(1)}_{2k+1},\mathcal{T}_{2r}\}$, every product term $q_{0,j}\cdot [z^d]W_{\mathcal{G}}$ at degree $D = j + d$ satisfies
+\[
+v_2(q_{0,j}\cdot [z^d]W_{\mathcal{G}}) \ge \left\lceil\frac{j}{2}\right\rceil + \left\lfloor\frac{d}{2}\right\rfloor + 1 \ge \left\lfloor\frac{j+d}{2}\right\rfloor + 1 = \left\lfloor\frac{D}{2}\right\rfloor + 1,
+\]
+which is \emph{strictly greater} than the odd-$N$ base valuation $\lfloor D/2\rfloor$ at every degree $D$! Thus Stage~2 never alters the Stage-1 base bits $(b_3,\dots,b_{2e-1})$, while the leading terms $\pm 2^{k+1} z^{2k+1}$ of $Q_0 W_{\Delta^{(1)}_{2k+1}}$ and $\pm 2^{r+1} z^{2r}$ of $Q_0 W_{\mathcal{T}_{2r}}$ form a unitriangular basis over $\Z/2^e\Z$ for all remaining higher bits of $c_3,\dots,c_{2e-3}$. Solving sequentially in increasing degree $d=3,\dots,2e-3$ realizes every single one of the $2^{(e-1)^2 - \lfloor(e-2)/2\rfloor}$ congruence classes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gauss-even} (Gaussian $\mu_4$, Even $N$)]
+The upper bound $2^{(e-2)(e-1)}$ ($e\ge 2$) is Proposition~\ref{prop:newton}(b). For the lower bound, let $N$ be even and write $b_j^{\mathrm{even}} := (c_j / 2^{\lceil j/2\rceil})\bmod 2$ for $3\le j\le 2e-2$.
+
+\emph{Stage~1 (Even-degree base bits $b_4^{\mathrm{even}}, b_6^{\mathrm{even}}, \dots, b_{2e-2}^{\mathrm{even}}$):}
+Take any bipartite graph $G$ on an even number $N$ of vertices (e.g.\ any disjoint union of our Cassini path-unions $G_{2m-1}$, $2\le m\le e-1$), and form the auxiliary graph $G' := G\sqcup K_1$ on $N' := N+1$ (odd) vertices by adjoining one isolated vertex. Because adjoining an isolated vertex adds a $0$-row and $0$-column to $\widetilde{B}$, the invariants $Q(z)$ and $W(z)$ (hence $\hat{q}_{2m}$, $\hat{u}_{2k-1}$, and $P_G(x)$) are identical for $G$ and $G'$. Moreover, in $c_{2m}$ for even $N$, the term $-N q_{2m-1}$ vanishes modulo $2^{m+1}$ (since $2\mid N$ and $2^m\mid q_{2m-1}$), while for bipartite $G'$ we also have $\tilde{q}_{2m-1}(G') = 0$ identically (no odd cycles). Comparing with Step~1 of Theorem~\ref{thm:frobenius} applied to the odd-order matrix $G'$ therefore yields
+\begin{align*}
+b_{2m}^{\mathrm{even}}(G) &\equiv \hat{q}_{2m}(G) + \sum_{k=1}^m \hat{u}_{2k-1}(G)\,\hat{q}_{2m-2k}(G) \\
+&= b_{2m}^{\mathrm{odd}}(G') = [y^m]\bigl(1 + P_G(y) + y A_G(y)B_G(y)\bigr) \pmod{2}.
+\end{align*}
+For $G_{2m-1}$ ($2\le m\le e-1$), Lemma~\ref{lem:cassini} gives $P_{G_{2m-1}}(x) = 1 + x^{2m-1} + O(x^{2m})$, so $A(y)=1+O(y^m)$ and $B(y)=y^{m-1}+O(y^m)$, hence $1+P(y)+yA(y)B(y) = y^m + O(y^{m+1})$. Therefore the $(e-2)$ Cassini path-unions $\{G_3, G_5, \dots, G_{2e-3}\}$ act unitriangularly on $(b_4^{\mathrm{even}}, b_6^{\mathrm{even}}, \dots, b_{2e-2}^{\mathrm{even}})\in\F_2^{e-2}$, realizing every target even-degree base bit vector via a Stage-1 block $A_0$ (with $Q_0, W_0$).
+
+\emph{Stage~2 (All odd-degree bits and all higher even-degree bits):}
+Add disjoint copies of $\Delta^{(1)}_{2k+1}$ ($1\le k\le e-2$) and $\mathcal{T}_{2r}$ ($2\le r\le e-2$) to $A_0$. Notice that:
+\begin{enumerate}
+\item At any \emph{even} degree $D = 2\ell$, every term $q_{0,j}\cdot [z^d]W_{\Delta^{(1)}_{2k+1}}$ ($j+d=2\ell$) satisfies $v_2(q_{0,j}\cdot [z^d]W_{\Delta^{(1)}_{2k+1}})\ge \lceil j/2\rceil + \lfloor d/2\rfloor + 1$: if $j,d$ are both even, this equals $\ell+1$; if $j=2a+1, d=2b+1$ are both odd, $\lceil j/2\rceil+\lfloor d/2\rfloor+1 = (a+1)+b+1 = \ell+1$. Similarly, for $\mathcal{T}_{2r}$, $\lceil j/2\rceil+\lceil d/2\rceil+1 \ge \ell+1$. Thus \emph{neither} $\Delta^{(1)}_{2k+1}$ \emph{nor} $\mathcal{T}_{2r}$ ever modifies any even-degree base bit $b_{2\ell}^{\mathrm{even}}$!
+\item At odd degree $d=2k+1$ ($1\le k\le e-2$), $Q_0 W_{\Delta^{(1)}_{2k+1}}$ has leading term $\pm 2^{k+1} z^{2k+1}$—the \emph{exact} even-$N$ Newton valuation $\lceil(2k+1)/2\rceil = k+1$—so it controls both the base bit $b_{2k+1}^{\mathrm{even}}$ and all higher bits of $c_{2k+1}\bmod 2^e$ simultaneously!
+\item At even degree $d=2r$ ($2\le r\le e-2$), $Q_0 W_{\mathcal{T}_{2r}}$ has leading term $\pm 2^{r+1} z^{2r}$, controlling all higher bits of $c_{2r}\bmod 2^e$ above $b_{2r}^{\mathrm{even}}$.
+\end{enumerate}
+Solving sequentially in increasing degree $d=3,4,\dots,2e-3$ realizes all $2^{(e-2)(e-1)}$ congruence classes (valid identically for $N\equiv 0\pmod{4}$ and $N\equiv 2\pmod{4}$).
+\end{proof}
+
+\begin{proposition}[Explicit Polynomial-Times-$2^e$ Vertex Thresholds]
+\label{prop:budgets}
+In Theorems~\ref{thm:gauss-odd} and~\ref{thm:gauss-even}, the two-stage constructions succeed for all $e\ge 4$ ($S_e=2^{e-1}$) whenever
+\begin{align*}
+N &\ge N_0^{\mathrm{even}}(e) := (5e^2 - 13e + 2)\,2^{e-1} \qquad (\text{even }N), \\
+N &\ge N_0^{\mathrm{odd}}(e) := (6e^2 - 16e + 5)\,2^{e-1} \qquad (\text{odd }N),
+\end{align*}
+and for small exponents $e\in\{1,2,3\}$ whenever $N\ge N_0^{\mathrm{even}}(1)=N_0^{\mathrm{even}}(2)=2$, $N_0^{\mathrm{even}}(3)=64$, $N_0^{\mathrm{odd}}(1)=1$, $N_0^{\mathrm{odd}}(2)=3$, and $N_0^{\mathrm{odd}}(3)=96$ (using $S=8$ in Lemma~\ref{lem:cassini}; empirically, $N=6,7$ already suffice).
+\end{proposition}
+
+\begin{proof}
+Each Cassini block $G_k = P_{k+1}\sqcup P_{k-1}\sqcup (S_e-2)P_k$ uses $(k+1)+(k-1)+(S_e-2)k = k S_e$ vertices; each $\Delta^{(1)}_{2k+1}$ uses $((2k+1)+2k)S_e = (4k+1)S_e$ vertices; each $\mathcal{T}_{2r}$ uses $2(2r)S_e = 4r S_e$ vertices. Summing over Stage~1 and Stage~2 for even $N$ gives
+\[
+\sum_{m=2}^{e-1}(2m-1) = e^2 - 2e, \qquad
+\sum_{k=1}^{e-2}(4k+1) = 2e^2 - 5e + 2, \qquad
+\sum_{r=2}^{e-2} 4r = 2e^2 - 6e,
+\]
+whose total is $(5e^2 - 13e + 2)2^{e-1}$. For odd $N$, replacing the Stage-1 sum by $\sum_{k\in K_e} k \le \sum_{k=1}^{2e-3} k = 2e^2 - 5e + 3$ gives at most $(6e^2 - 16e + 5)2^{e-1}$ vertices.
+\end{proof}
+
+\section{Applications to Complex Trace Towers and Equiangular Lines}
+\label{sec:apps}
+
+\subsection{Complex Trace-Tower Perturbations and Even-\texorpdfstring{$N$}{N} Gaussian Sharpness}
+
+In the spectral theory of Seidel matrices, one asks for the sharpest divisibility laws satisfied by power sums $\tr(A^k) - N^k$ as $A$ varies over $\mathcal{S}_N(\mu_q)$. Our congruence constructions yield exact minimal-degree $k$-th power-sum realizations for all $k\ge 3$ across $\mu_p$ and even-$N$ $\mu_4$, and settle all-odd-$k$ sharpness of the universal even-$N$ Gaussian trace bound.
+
+\begin{theorem}[Minimal-Degree Trace Perturbations and Even-$N$ Gaussian Sharpness]
+\label{thm:trace-towers}
+Let $k\ge 3$ be any integer.
+\begin{enumerate}
+\item[(a)] \textbf{Odd-prime $\mu_p$ (all $N$, minimal-degree perturbations):} Set $e_k := \lceil(k-1)/2\rceil + v_{\pp_+}(k) + 1$. For every $N \ge N_0(p,e_k)$ (regardless of $N\bmod p$), there exists $A\in\mathcal{S}_N(\mu_p)$ with $c_3(A)\equiv\dots\equiv c_{k-1}(A)\equiv 0\pmod{\pp_+^{e_k}}$ achieving
+\[
+v_{\pp_+}\!\bigl(\tr(A^k) - N^k\bigr) = v_{\pp_+}(k) + \left\lceil\frac{k-1}{2}\right\rceil.
+\]
+\item[(b)] \textbf{Gaussian $\mu_4$ (even $N$, universal lower bound and all-odd-$k$ sharpness):} For \emph{every} even $N\ge 2$, every $k\ge 3$, and every $A\in\mathcal{S}_N(\mu_4)$,
+\[
+v_2\!\bigl(\tr(A^k) - N^k\bigr) \ge \left\lceil\frac{k}{2}\right\rceil.
+\]
+Conversely, setting $e_k := \lceil k/2\rceil + v_2(k) + 1$, for every even $N \ge N_0^{\mathrm{even}}(e_k)$ there exists $A\in\mathcal{S}_N(\mu_4)$ with $c_3(A)\equiv\dots\equiv c_{k-1}(A)\equiv 0\pmod{2^{e_k}}$ achieving
+\[
+v_2\!\bigl(\tr(A^k) - N^k\bigr) = v_2(k) + \left\lceil\frac{k}{2}\right\rceil.
+\]
+In particular, the universal lower bound $v_2(\tr(A^k)-N^k)\ge \lceil k/2\rceil$ is \emph{exact} for every odd $k\ge 3$ and every even $N\ge N_0^{\mathrm{even}}(\lceil k/2\rceil+1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the universal lower bound in~(b), let $N$ be even, $A\in\mathcal{S}_N(\mu_4)$, and $p_j := \tr(A^j)$. We prove $v_2(p_j)\ge \lceil j/2\rceil$ for all $j\ge 1$ by strong induction on $j$: for $j=1,2$, $v_2(p_1)=v_2(N)\ge 1$ and $v_2(p_2)=v_2(N^2)\ge 2\ge 1$. For $j\ge 3$, Newton's identity gives $p_j = N p_{j-1} - \sum_{r=3}^{j-1} c_r p_{j-r} - j c_j$. By Proposition~\ref{prop:newton}(b) and the induction hypothesis: $v_2(N p_{j-1})\ge 1+\lceil(j-1)/2\rceil\ge \lceil j/2\rceil$; for each $3\le r\le j-1$, $v_2(c_r p_{j-r})\ge \lceil r/2\rceil + \lceil(j-r)/2\rceil \ge \lceil j/2\rceil$; and $v_2(j c_j) = v_2(j)+\lceil j/2\rceil \ge \lceil j/2\rceil$. Thus $v_2(p_j)\ge \lceil j/2\rceil$, and since $v_2(N^j)\ge j\ge \lceil j/2\rceil$, we obtain $v_2(\tr(A^k)-N^k)\ge \lceil k/2\rceil$ unconditionally.
+
+For the constructive realizations in both~(a) and~(b), Theorem~\ref{thm:oddp} (resp.\ Theorem~\ref{thm:gauss-even}) applied at modulus $e_k$ supplies $A\in\mathcal{S}_N(\mu_p)$ (resp.\ $\mathcal{S}_N(\mu_4)$ with even $N$) satisfying $c_3(A)\equiv\dots\equiv c_{k-1}(A)\equiv 0\pmod{\pp_+^{e_k}}$ and $v_{\pp_+}(c_k(A)) = v_k$, where $v_k=\lceil(k-1)/2\rceil$ for $\mu_p$ and $v_k=\lceil k/2\rceil$ for even-$N$ $\mu_4$. Induction on $j=1,\dots,k-1$ via Newton's identities gives $p_j \equiv N^j \pmod{\pp_+^{e_k}}$, and at $j=k$,
+\[
+p_k - N^k = (p_k - N p_{k-1}) + N(p_{k-1} - N^{k-1}) \equiv -k\,c_k(A) \pmod{\pp_+^{e_k}}.
+\]
+Because $v_{\pp_+}(k c_k(A)) = v_{\pp_+}(k) + v_k = e_k - 1 < e_k$, we conclude $v_{\pp_+}(\tr(A^k)-N^k) = v_{\pp_+}(k) + v_k$.
+\end{proof}
+
+\begin{remark}
+In Theorem~\ref{thm:trace-towers}(a), note that $\lceil(k-1)/2\rceil$ is \emph{not} a universal lower bound on $v_{\pp_+}(\tr(A^k)-N^k)$ over all $A\in\mathcal{S}_N(\mu_p)$: when $p\nmid kN$, the term $-k c_3 N^{k-3}$ in Newton's identity can give $v_{\pp_+}(\tr(A^k)-N^k)=1$ (already realized via Theorem~\ref{thm:oddp} with $v_{\pp_+}(c_3)=1$, $c_4=\dots=c_k=0$), and even when $p\mid N$, cross terms can drop below $\lceil(k-1)/2\rceil$ (e.g.\ at $p=3$, $3\mid N$, $k=8$, Theorem~\ref{thm:oddp} realizes $c_3\equiv 3$, $c_5\equiv 9$, $c_4\equiv c_6\equiv c_7\equiv c_8\equiv 0\pmod{3^5}$, yielding $p_5\equiv -5c_5\equiv -45\pmod{3^5}$ and $p_8\equiv -c_3 p_5\equiv 135\pmod{3^4}$, which has $v_3 = 3 < 4 = \lceil 7/2\rceil$). In contrast, for even-$N$ Gaussian matrices the lower bound $v_2(\tr(A^k)-N^k)\ge \lceil k/2\rceil$ holds unconditionally for all $k$ because $v_2(N)\ge 1$ and $\lceil r/2\rceil + \lceil(j-r)/2\rceil \ge \lceil j/2\rceil$.
+\end{remark}
+
+\subsection{Frobenius Parity Pruning for \texorpdfstring{$\mu_4$}{mu\_4} Complex Equiangular Line Spectra}
+
+Consider a system of $N$ complex equiangular lines in $\C^d$ with common angle $\alpha = 1/\sqrt{5}$ and phases in $\mu_4 = \{\pm 1,\pm i\}$ \cite{BodmannElwood2010,GreavesSudaWajima2022}. Its Hermitian Gram matrix $G = I_N + \frac{1}{\sqrt{5}} S$ ($A = I_N + S \in \mathcal{S}_N(\mu_4)$) has rank at most $d$, so $A$ has minimum eigenvalue $1-\sqrt{5}$ of multiplicity $m\ge N-d$. Because $\chi_A(x)\in\Z[x]$, its Galois conjugate $1+\sqrt{5}$ also occurs with multiplicity $m$, giving the factorization
+\[
+R_A(z) = (1 - 2z - 4z^2)^m\, R_f(z), \qquad \deg R_f = N - 2m.
+\]
+In the critical near-boundary regime $N = 2d - 3$ (so $N$ is odd, $m = d - 3$, and $R_f(z) = 1 + a_1 z + a_2 z^2 + a_3 z^3$ is cubic), the degree-$7$ Frobenius law eliminates an entire residue class modulo $4$ of the free parameter $a_3$ across \emph{every} even dimension $d\ge 4$.
+
+\begin{theorem}[Universal Parity-Class Pruning at $\alpha = 1/\sqrt{5}$]
+\label{thm:sqrt5}
+Let $d = 2t \ge 4$ be any even integer, $N = 2d - 3$, and $m = d - 3$ (odd). Suppose $A\in\mathcal{S}_N(\mu_4)$ has reciprocal characteristic polynomial $R_A(z) = (1-2z-4z^2)^m(1 + a_1 z + a_2 z^2 + a_3 z^3)$ with $a_1,a_2,a_3\in\Z$. Then:
+\begin{enumerate}
+\item[(i)] $c_1=-N$ and $c_2=0$ force $a_1 = -3$ and $a_2 = -2m^2$.
+\item[(ii)] The Newton polygon bound $2\mid c_3$ forces $2\mid a_3$ (write $a_3 = 2u$), which suffices to guarantee $v_2(c_j)\ge \lfloor j/2\rfloor$ for \emph{every} $j\ge 3$, together with $8\mid c_5$ ($b_5=0$) and $16\mid c_7$ ($b_7=0$).
+\item[(iii)] The degree-$7$ Frobenius law $b_7 \equiv b_4 + (1+b_3)b_5 \pmod{2}$ forces $b_4 = 0$, i.e.\ $8\mid c_4$, which holds if and only if $2\mid u$, i.e.\ $4\mid a_3$. Thus Theorem~\ref{thm:frobenius} eliminates every Newton-admissible candidate with $a_3\equiv 2\pmod{4}$ (asymptotically half of all real-rooted Newton survivors).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $(1-2z-4z^2)^m = \sum_{j=0}^{2m} f_j z^j$ gives $f_0=1$, $f_1=-2m$, and $f_2 = 4\binom{m}{2} - 4m = 2m(m-3)$. From $c_1 = a_1 + f_1 = -(2m+3)$ we get $a_1 = -3$; from $c_2 = a_2 + f_1 a_1 + f_2 = 0$ we get $a_2 = -2m(m-3) - 6m = -2m^2$, proving~(i).
+
+For~(ii), every monomial $(-2z)^a(-4z^2)^b$ of degree $j=a+2b$ in $(1-2z-4z^2)^m$ has $2$-adic valuation $a+2b = j$, so $v_2(f_j)\ge j$ for \emph{every} $j\ge 0$ (with $f_j=0$ for $j>2m$). Multiplying by $1-3z-2m^2 z^2 + 2u z^3$ gives, for every $j\ge 3$,
+\[
+c_j = f_j - 3 f_{j-1} - 2m^2 f_{j-2} + 2u f_{j-3},
+\]
+whose four terms have $2$-adic valuations at least $j$, $j-1$, $j-1$, and $j-2$, respectively. Hence $v_2(c_j)\ge j-2 \ge \lfloor j/2\rfloor$ holds unconditionally for \emph{all} $j\ge 3$ (checking $j=3$: $3-2=1=\lfloor 3/2\rfloor$; for $j\ge 4$: $j-2\ge j/2$).
+
+For~(iii), expanding $((1-2z)-4z^2)^m$ modulo $16$ retains only the $0$-th and $1$-st powers of $-4z^2$:
+\[
+(1-2z-4z^2)^m \equiv 1 - 2mz + 4\left(\binom{m}{2}-m\right)z^2 + 8\left(m(m-1)-\binom{m}{3}\right)z^3 \pmod{16},
+\]
+so $f_j \equiv 0 \pmod{16}$ for all $j\ge 4$. Multiplying by $1 - 3z - 2m^2 z^2 + 2u z^3$:
+\begin{itemize}
+\item $c_7 \equiv f_7 + (-3)f_6 + (-2m^2)f_5 + (2u)f_4 \equiv 0 \pmod{16}$, so $b_7 = 0$.
+\item $c_5 \equiv f_5 + (-3)f_4 + (-2m^2)f_3 + (2u)f_2 \equiv 8\bigl(\binom{m}{2}-m\bigr)u \equiv 0 \pmod{8}$, so $b_5 = 0$.
+\item $c_4 \equiv f_4 + (-3)f_3 + (-2m^2)f_2 + (2u)f_1 \equiv 0 + 8(\cdots) - 8m^2\bigl(\binom{m}{2}-m\bigr) - 4mu \equiv -4mu \pmod{8}$.
+\end{itemize}
+Since $m = d - 3$ is odd, $c_4 \equiv 4u \pmod{8}$, so $b_4 \equiv u \pmod{2}$. Substituting $b_5=b_7=0$ into Theorem~\ref{thm:frobenius} ($r=2$) forces $b_4 = 0$, hence $2\mid u$ and $4\mid a_3$.
+\end{proof}
+
+\section{Computational Verification, Lean~4.36.0 Formalization, and Open Problems}
+\label{sec:verification}
+
+Every theorem, table, and constructive bijection in this paper is backed by two independent formal/exact verification layers archived in the companion MIT repository:
+
+\begin{enumerate}
+\item \textbf{Standalone Choice-Free Lean~4.36.0 Auxiliary Core (\nolinkurl{lean/}, \nolinkurl{-DwarningAsError=true}):} $50$ theorems across $4$ zero-Mathlib (\texttt{Init}-only) modules (\nolinkurl{CongruenceExponents.lean}, \nolinkurl{FrobeniusAlgebra.lean}, \nolinkurl{GadgetValuations.lean}, \nolinkurl{EquiangularAndTraceCerts.lean}) formally verify the arithmetic and algebraic core supporting our proofs: all closed-form Newton/Frobenius exponent sums, cross-family strict inequalities, Cassini's identity $F_{n+2}F_n + F_{n+1}^2 = x^{n+1}$ over $\F_2[[x]]$ for all $n\in\mathbb{N}$, the finite-$N$ exact bit-pattern counts ($8,12,16$ and $192=3\cdot 2^6$), the period-$4$ leading term $\pm 2^{k+1}$ of $\Delta^{(1)}_{2k+1}$, the Stage-2 $Q_0$-multiplication valuation bounds, the matching-path parity identity $\binom{m}{3}+m\binom{m}{2}\equiv 0\pmod{2}$, and the parity-elimination algebra of Theorem~\ref{thm:sqrt5} for all odd $m$ (while the matrix-theoretic Theorems~\ref{thm:oddp}--\ref{thm:gauss-even} are proved in full in Sections~\ref{sec:foundations}--\ref{sec:gauss}). Audited by \nolinkurl{AuditAxioms.lean}: \textbf{$0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{Lean.ofReduceBool}} ($50/50$ strictly choice-free).
+\item \textbf{AST-Audited Zero-Float Stdlib Python Verifier (\nolinkurl{scripts/verify_congruences.py}) + Adversarial \texttt{pytest}:} Passes a strict self-AST check ($0$ float literals, $0$ \texttt{float()} calls, $0$ \texttt{ast.Div} nodes) and executes $69{,}670$ exact integer assertions (SHA-256 certificate \nolinkurl{47f6782add4c4da8fd41f1ea824c0da27da7099cd2a99dbe0605bc2731dfcfc1} archived in \nolinkurl{data/verification_report.json}; $7/7$ adversarial \texttt{pytest} tests pass in $0.63\,\mathrm{s}$), certifying:
+\begin{itemize}
+\item \emph{Exhaustive switching-normalized counts} across all $4^{\binom{N-1}{2}}$ Gaussian matrices ($N=3,4,5$) and $3^{\binom{N-1}{2}}$ Eisenstein matrices ($N=3,4,5$, plus $N=6$ with $59{,}049$ matrices); see Table~\ref{tab:smallN}.
+\item \emph{100\% Constructive Bijections:} Running our explicit algorithms realizes $81/81$ ($\mu_3$, $e=3$), $19{,}683/19{,}683$ ($\mu_3$, $e=4$), $64/64$ ($\mu_4$ even, $e=4$), $4{,}096/4{,}096$ ($\mu_4$ even, $e=5$), $256/256$ ($\mu_4$ odd, $e=4$), and $32{,}768/32{,}768$ ($\mu_4$ odd, $e=5$); see Table~\ref{tab:verified}.
+\item \emph{Full-matrix Frobenius checks up to degree $19$} ($N=21$, $r=1,\dots,5$) and explicit realization of all $128/128$ ($N=7$), all $192/192$ ($N=9$), and all $256/256$ mod-$16$ classes across the complete residue period $N\in\{11,13,15,17,19,21,23,25\}$ (proving Corollary~\ref{cor:anomaly}(iii) for every odd $N\ge 11$ via $N\mapsto N+16$ padding).
+\item \emph{Exact $\alpha=1/\sqrt{5}$ elimination table} for $d=4,6,8,10,12,14,16$ (Newton vs.\ Frobenius survivors: $5\to 3$, $37\to 19$, $149\to 75$, $391\to 195$, $815\to 407$, $1477\to 739$, $2423\to 1211$).
+\end{itemize}
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive exact congruence-class counts $|\mathcal{C}_N(\mu_q,p^e)|$ for small orders $N$ (fixing row/column $1$ to all-$1$ by switching equivalence).}
+\label{tab:smallN}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Family & Order $N$ & Matrices & $e=1$ & $e=2$ & $e=3$ & $e=4$ & $e=5$ \\
+\midrule
+Gaussian $\mu_4$ & $N=3$ & $4$ & $1$ & $2$ & $3$ & $3$ & $3$ \\
+Gaussian $\mu_4$ & $N=4$ & $64$ & $1$ & $1$ & $3$ & $6$ & $7$ \\
+Gaussian $\mu_4$ & $N=5$ & $4{,}096$ & $1$ & $2$ & $8$ & $31$ & $44$ \\
+\midrule
+Eisenstein $\mu_3$ & $N=3$ & $3$ & $1$ & $2$ & $2$ & $2$ & --- \\
+Eisenstein $\mu_3$ & $N=4$ & $27$ & $1$ & $3$ & $4$ & $4$ & --- \\
+Eisenstein $\mu_3$ & $N=5$ & $729$ & $1$ & $3$ & $13$ & $14$ & --- \\
+Eisenstein $\mu_3$ & $N=6$ & $59{,}049$ & $1$ & $3$ & $53$ & $80$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exact constructive bijection verification of Theorems~\ref{thm:oddp}, \ref{thm:gauss-even}, and~\ref{thm:gauss-odd} via zero-float integer arithmetic.}
+\label{tab:verified}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Theorem / Regime & Modulus & Formula & Realized / Target & Status & Stage-1 Basis $K_e$ \\
+\midrule
+Thm.~\ref{thm:oddp} ($\mu_3$, all $N$) & $3^3 = 27$ & $3^4$ & $81 / 81$ & $100\%$ Bijection & --- ($\mathcal{T}_3,\dots,\mathcal{T}_5$) \\
+Thm.~\ref{thm:oddp} ($\mu_3$, all $N$) & $3^4 = 81$ & $3^9$ & $19{,}683 / 19{,}683$ & $100\%$ Bijection & --- ($\mathcal{T}_3,\dots,\mathcal{T}_7$) \\
+Thm.~\ref{thm:gauss-even} ($\mu_4$, even $N$) & $2^4 = 16$ & $2^6$ & $64 / 64$ & $100\%$ Bijection & $\{G_3, G_5\}$ \\
+Thm.~\ref{thm:gauss-even} ($\mu_4$, even $N$) & $2^5 = 32$ & $2^{12}$ & $4{,}096 / 4{,}096$ & $100\%$ Bijection & $\{G_3, G_5, G_7\}$ \\
+Thm.~\ref{thm:gauss-odd} ($\mu_4$, odd $N$) & $2^4 = 16$ & $2^8$ & $256 / 256$ & $100\%$ Bijection & $\{G_1, G_2, G_3, G_5\}$ \\
+Thm.~\ref{thm:gauss-odd} ($\mu_4$, odd $N$) & $2^5 = 32$ & $2^{15}$ & $32{,}768 / 32{,}768$ & $100\%$ Bijection & $\{G_1, G_2, G_3, G_4, G_5, G_7\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Problems}
+
+\begin{openproblem}[Sharp Minimum Stabilization Thresholds $N_{\min}(q,e)$]
+Our explicit thresholds $N_0(p,e) = O(e^2 p^e)$ and $N_0^{\mathrm{even/odd}}(e) = O(e^2 2^e)$ grow exponentially in $e$, whereas empirical data show much earlier stabilization: for Eisenstein $\mu_3$ at $e=3$, $N=6$ gives $53/81$ while $N=7$ already reaches $81/81$; for Gaussian $\mu_4$ at $e=4$, even $N=8$ already reaches $64/64$ and odd $N=11$ already reaches $256/256$. Does the minimal stabilization order $N_{\min}(\mu_q, p^e)$ grow linearly in $e$ (e.g.\ $N_{\min}(\mu_4^{\mathrm{odd}},2^e) = 4\lfloor e/2\rfloor + 3$)?
+\end{openproblem}
+
+\begin{openproblem}[Composite Cyclotomic Groups $\mu_{2p}$ and $\mu_{2^a}$]
+Determine exact congruence-class counts for Hermitian $\mu_6 = \{\pm 1, \pm\omega, \pm\omega^2\}$ Seidel matrices modulo $2^e$ and $3^e$ (note $\mu_6$ combines $2$-adic and $3$-adic structure and governs complex equiangular lines with sixth-root phases~\cite{GreavesSudaWajima2022}), and for $\mu_8$ modulo $(1-\zeta_8)^e$. Does an analogous Frobenius law hold for $\mu_{2^a}$ ($a\ge 3$) at odd $N$?
+\end{openproblem}
+
+\begin{openproblem}[Finite-$N$ Exact Counting Formula for $|\mathcal{C}_N(\mu_4, 2^e)|$]
+Corollary~\ref{cor:anomaly} shows that the degree-truncation conditions $b_{4r-1}=0$ ($4r-1>N$) in the Infinite Frobenius Law produce exact non-power-of-$2$ counts such as $|\mathcal{C}_9(\mu_4,16)| = 192 = 3\cdot 2^6$. Characterize the complete finite-$N$ sequence $|\mathcal{C}_N(\mu_4,2^e)|$ for all odd $N$ in the transition zone $2e-1 \le N < 4e-5$.
+\end{openproblem}
+
+\begin{thebibliography}{9}
+\bibitem{BodmannElwood2010}
+B.~G.~Bodmann and H.~J.~Elwood,
+\emph{Complex equiangular Parseval frames and Seidel matrices containing $p$th roots of unity},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{138} (2010), 4387--4404.
+
+\bibitem{GreavesPhan2024}
+G.~R.~W.~Greaves and T.~H.~Phan,
+\emph{Congruence classes of characteristic polynomials of Seidel matrices},
+European J.\ Combin.\ \textbf{118} (2024), 103937.
+
+\bibitem{GreavesSudaWajima2022}
+G.~R.~W.~Greaves, S.~Suda, and H.~Wajima,
+\emph{Complex equiangular lines and Seidel matrices containing roots of unity},
+J.\ Algebraic Combin.\ \textbf{56} (2022), 1003--1028.
+
+\bibitem{GreavesYatsyna2019}
+G.~R.~W.~Greaves and P.~Yatsyna,
+\emph{On equiangular lines in $17$ dimensions and the characteristic polynomial of a Seidel matrix},
+Math.\ Comp.\ \textbf{88} (2019), 3041--3061.
+
+\bibitem{Szollosi2017}
+F.~Sz\H{o}ll\H{o}si,
+\emph{A note on equiangular lines in $\C^7$},
+Linear Algebra Appl.\ \textbf{526} (2017), 44--52.
+
+\bibitem{Washington1997}
+L.~C.~Washington,
+\emph{Introduction to Cyclotomic Fields}, 2nd ed.,
+Graduate Texts in Mathematics \textbf{83}, Springer, New York, 1997.
+\end{thebibliography}
+
+\end{document}

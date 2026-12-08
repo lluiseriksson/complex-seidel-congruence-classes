@@ -1,0 +1,206 @@
+{
+  "ast_audit": {
+    "ast_div_nodes": 0,
+    "float_calls": 0,
+    "float_literals": 0
+  },
+  "constructive_bijections": {
+    "assertions": 56993,
+    "theorem_A_mu3_e3": {
+      "expected": 81,
+      "realized": 81
+    },
+    "theorem_A_mu3_e4": {
+      "expected": 19683,
+      "realized": 19683
+    },
+    "theorem_B_mu4_even_e4": {
+      "expected": 64,
+      "realized": 64
+    },
+    "theorem_B_mu4_even_e5": {
+      "expected": 4096,
+      "realized": 4096
+    },
+    "theorem_C_mu4_odd_e4": {
+      "expected": 256,
+      "k_list": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "realized": 256
+    },
+    "theorem_C_mu4_odd_e5": {
+      "expected": 32768,
+      "k_list": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "realized": 32768
+    }
+  },
+  "exhaustive_small_n": {
+    "assertions": 4929,
+    "mu3_exhaustive_N3_to_N5": {
+      "3": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "4": [
+        1,
+        3,
+        4,
+        4
+      ],
+      "5": [
+        1,
+        3,
+        13,
+        14
+      ]
+    },
+    "mu4_exhaustive_N3_to_N5": {
+      "3": [
+        1,
+        2,
+        3,
+        3,
+        3
+      ],
+      "4": [
+        1,
+        1,
+        3,
+        6,
+        7
+      ],
+      "5": [
+        1,
+        2,
+        8,
+        31,
+        44
+      ]
+    }
+  },
+  "frobenius_degree19_and_finite_n": {
+    "assertions": 2451,
+    "degree19_N21_verified": true,
+    "finite_N_anomalies": {
+      "N11_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N13_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N15_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N17_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N19_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N21_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N23_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N25_mod16": {
+        "expected": 256,
+        "realized": 256,
+        "trials": 2145
+      },
+      "N7_mod16": {
+        "expected": 128,
+        "realized": 128,
+        "trials": 1341
+      },
+      "N9_mod16": {
+        "expected": 192,
+        "realized": 192,
+        "trials": 1514
+      }
+    }
+  },
+  "sha256_certificate": "47f6782add4c4da8fd41f1ea824c0da27da7099cd2a99dbe0605bc2731dfcfc1",
+  "sqrt5_equiangular_elimination": {
+    "assertions": 5297,
+    "sqrt5_even_d_table": [
+      {
+        "N": 5,
+        "d": 4,
+        "frobenius_survivors": 3,
+        "m": 1,
+        "newton_survivors": 5
+      },
+      {
+        "N": 9,
+        "d": 6,
+        "frobenius_survivors": 19,
+        "m": 3,
+        "newton_survivors": 37
+      },
+      {
+        "N": 13,
+        "d": 8,
+        "frobenius_survivors": 75,
+        "m": 5,
+        "newton_survivors": 149
+      },
+      {
+        "N": 17,
+        "d": 10,
+        "frobenius_survivors": 195,
+        "m": 7,
+        "newton_survivors": 391
+      },
+      {
+        "N": 21,
+        "d": 12,
+        "frobenius_survivors": 407,
+        "m": 9,
+        "newton_survivors": 815
+      },
+      {
+        "N": 25,
+        "d": 14,
+        "frobenius_survivors": 739,
+        "m": 11,
+        "newton_survivors": 1477
+      },
+      {
+        "N": 29,
+        "d": 16,
+        "frobenius_survivors": 1211,
+        "m": 13,
+        "newton_survivors": 2423
+      }
+    ]
+  },
+  "total_exact_assertions": 69670
+}

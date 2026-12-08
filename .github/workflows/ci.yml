@@ -1,0 +1,35 @@
+name: Verify Exact Certificates and Lean 4.36.0
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python scripts/verify_congruences.py
+      - run: pytest -v tests/test_verify.py
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build and audit axioms
+        working-directory: lean
+        run: |
+          lake build ComplexSeidelCongruences
+          lake env lean AuditAxioms.lean > axioms.txt
+          cat axioms.txt
+          test "$(wc -l < axioms.txt)" -eq 50
+          ! grep -E "sorryAx|Classical\.choice|ofReduceBool" axioms.txt
